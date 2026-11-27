@@ -46,11 +46,11 @@ Two things worth knowing before you pick numbers:
 
 <!-- Your criterion. It must name a number. -->
 
-
+Of 10 pieces I wrote myself, at most 2 are labeled high-confidence AI, in each of three trials.
 
 **Why this target:**
 
-
+AI detection systems are not always accurate, and human writing can sometimes share patterns or structures that these systems associate with AI-generated content, so I don't expect zero. But I allow no more than 2, because a high-confidence AI label should not automatically discredit someone's work. Writing that only looks AI-like should land in "unsure" instead.
 
 ---
 
