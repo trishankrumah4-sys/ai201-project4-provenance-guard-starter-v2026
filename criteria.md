@@ -82,11 +82,11 @@ The unsure label is what protects writers whose work only looks AI-like. If it n
 
 <!-- Your criterion. -->
 
-
+Of 5 test appeals using real content_ids, all 5 change the item's status to under_review and appear in logs/audit.jsonl alongside the original decision.
 
 **Why this target:**
 
-
+An appeal is the only way a wrongly flagged writer can push back. If even one gets lost, that person has no recourse, so every appeal must change status and be recorded.
 
 ---
 
