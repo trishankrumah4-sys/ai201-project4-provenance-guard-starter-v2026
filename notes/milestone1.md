@@ -66,6 +66,7 @@ A student writes their own essay in plain, simple English, perhaps in their seco
 | `text` missing | `400` | `{"error": "missing_text", "message": "Send the writing to check in the 'text' field."}` |
 | `text` empty or only spaces | `400` | `{"error": "empty_text", "message": "The 'text' field is empty."}` |
 | Text too short to score (fewer than 3 tokens) | `400` | `{"error": "text_too_short", "message": "Send at least a few sentences."}` |
+| Text over 10,000 characters | `200` (not an error) | Trimmed to the first 10,000 characters and scored normally; the usual `/submit` response |
 
 Every rejection is also written to the log with `audit.log_rejection`.
 

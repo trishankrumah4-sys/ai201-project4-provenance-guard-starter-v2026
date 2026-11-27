@@ -58,7 +58,7 @@ AI detection systems are not always accurate, and human writing can sometimes sh
 
 <!-- Your criterion. -->
 
-Across 5 clearly-AI pieces and 5 clearly-human pieces, the average clearly-AI score is at least 0.3 higher than the average clearly-human score, in each of three trials.
+Across 5 clearly-AI pieces and 5 clearly-human pieces, the average clearly-AI combined score is at least 0.3 higher than the average clearly-human combined score, in each of three trials.
 
 **Why this target:**
 
@@ -70,7 +70,7 @@ The system should have a very low tolerance for wrongly flagging people. If some
 
 <!-- Your criterion. -->
 
-Across my test set, at least 2 inputs land on each of the three labels (high-confidence AI, high-confidence human, unsure), in each of three trials.
+Across the inputs in scenarios.py, at least 2 inputs land on each of the three labels (high-confidence AI, high-confidence human, unsure), in each of three trials.
 
 **Why this target:**
 
