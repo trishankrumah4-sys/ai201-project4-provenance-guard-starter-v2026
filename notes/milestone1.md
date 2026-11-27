@@ -37,6 +37,8 @@ A student writes their own essay in plain, simple English, perhaps in their seco
 
 ## 4. Endpoint contracts
 
+**Base URL:** `http://127.0.0.1:5001`. The app runs with `PORT=5001 python app.py` because macOS AirPlay Receiver already uses port 5000.
+
 ### `POST /submit`
 
 **Input**
