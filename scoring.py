@@ -51,12 +51,22 @@ def combine_signals(model_score: float, style_score: float) -> float:
 
     The weights in config.py are placeholders. Change them, or ignore them and
     write a different rule.
+
+    **My rule:** a weighted average,
+
+        combined = WEIGHT_MODEL_SIGNAL * model_score
+                 + WEIGHT_STYLE_SIGNAL * style_score
+
+    with both weights 0.5 (config.py), clamped to 0–1 and rounded to 4
+    decimals. Both signals measure different things and neither has been
+    proven more reliable yet, so they count equally, and when they disagree
+    the score is pulled toward the middle, into "unsure".
     """
-    # TODO: replace this
-    return (
+    combined = (
         config.WEIGHT_MODEL_SIGNAL * model_score
         + config.WEIGHT_STYLE_SIGNAL * style_score
     )
+    return round(min(max(combined, 0.0), 1.0), 4)
 
 
 def score_to_label(score: float) -> tuple[str, str]:

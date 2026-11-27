@@ -30,6 +30,8 @@ from flask import Flask, jsonify, request
 
 import audit
 import config
+import scoring
+import stylometry
 
 app = Flask(__name__)
 
@@ -233,6 +235,9 @@ def submit():
         return reject(503, "detector_unavailable",
                       "The detector model isn't available right now. Try again shortly.")
 
+    style_score = stylometry.style_signal(text)
+    combined = scoring.combine_signals(model_score, style_score)
+
     content_id = str(uuid.uuid4())
 
     audit.log_decision(
@@ -240,16 +245,18 @@ def submit():
         creator_id=creator_id,
         guess="pending",
         model_score=model_score,
+        style_score=style_score,
+        combined_score=combined,
         status="decided",
     )
 
     return jsonify({
         "content_id": content_id,
         "guess": "pending",      # Milestone 5
-        "confidence": None,      # Milestone 4: the combined score
+        "confidence": combined,
         "label": "pending",      # Milestone 5
         "model_score": model_score,
-        "style_score": None,     # Milestone 4: stylometry.style_signal
+        "style_score": style_score,
     })
 
 

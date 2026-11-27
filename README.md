@@ -53,36 +53,44 @@
 
 ### Signal one — the model signal
 
-**What it measures:**
+**What it measures:** how surprised GPT-2 is by each word in the text (its perplexity), run locally in `detector.py::model_signal`. Low surprise gives a high score, on a 0–1 scale where higher means more AI-like.
 
-**Why that might differ between human and AI writing:**
+**Why that might differ between human and AI writing:** language models write by picking a likely next word, so text a model wrote is easy for a model to predict. Human writing wanders more, with odd word choices and abrupt turns.
 
-**What it can't see:**
+**What it can't see:** predictable isn't the same as machine-written. Plain writing scores as AI-like: common words in short, ordinary sentences, which is how many second-language writers, younger writers and deliberately plain writers write. Ornate prose full of rare words can go the other way and score as human. So the writers most likely to be wrongly accused are the ones least able to argue back.
 
 ### Signal two — the style signal
 
-**What it measures:**
+**What it measures:** the shape of the text, in `stylometry.py::style_signal`. It averages three measures, each scaled to 0–1 with higher meaning more AI-like:
 
-**Why that might differ between human and AI writing:**
+- *Sentence length spread*: standard deviation of words per sentence divided by the mean. 0.0 or less scores 1.0 (AI-like); 0.8 or more scores 0.0 (human-like).
+- *Unique-word ratio* (type-token ratio): unique words divided by total words. 0.60 or less scores 1.0; 0.95 or more scores 0.0.
+- *Punctuation density*: punctuation marks per word, with `; : — – ( )` counting double. 0.05 or less scores 1.0; 0.25 or more scores 0.0.
 
-**What it can't see:**
+**Why that might differ between human and AI writing:** AI prose tends to use even, mid-length sentences and a narrower vocabulary. Human writing is lumpier, with a three-word sentence next to a forty-word one.
+
+**What it can't see:** it can't read; it only sees shape. Typos, chopped-up sentences or a pasted quote shift the score without changing who wrote the text, and those tricks cost nothing. The unique-word ratio also falls as text gets longer, so text length alone can look like a signal. A single sentence has no spread at all.
 
 ### The combining rule
 
-<!-- Write the rule in words, then give the numbers. What happens when the two
-     signals disagree? -->
+**The rule:** a weighted average of the two signal scores, clamped to 0–1 and rounded to 4 decimals. Both signals measure different things and neither has been proven more reliable yet, so I weight them equally and let disagreement pull the score toward the middle, into "unsure".
 
-**The rule:**
+**The numbers:** `WEIGHT_MODEL_SIGNAL = 0.5`, `WEIGHT_STYLE_SIGNAL = 0.5` (in `config.py`), so `combined = 0.5 × model_score + 0.5 × style_score`.
 
-**The numbers:**
-
-**Where it lives:** `scoring.py::combine_signals`
-
-<!-- ⚠️ The grader checks your code against that line. If your rule lives
-     somewhere else, say where. -->
+Combining rule: scoring.py::combine_signals
 
 **A case where my two signals split, and what my rule does with it:**
 
+On my clearly-AI calibration text (a generic "Artificial intelligence has the potential to transform many aspects of modern society…" paragraph), the model signal scored **0.8954** but the style signal only **0.5687**, a gap of 0.33. The sentences are all of similar length, which reads as AI-like, but the vocabulary is varied and the punctuation density is normal, which pulls the style score toward the middle. The equal-weight average gives **0.7320**, still above the 0.65 AI threshold, so the style signal's doubt lowers the score without changing the outcome.
+
+| Calibration input | model_score | style_score | Average |
+|---|---|---|---|
+| Clearly AI | 0.8954 | 0.5687 | 0.7320 |
+| Clearly human (casual, personal) | 0.2556 | 0.2603 | 0.2580 |
+| Plain conventional human (short, simple sentences) | 0.7728 | 0.5857 | 0.6793 |
+| Lightly edited AI | 0.7729 | 0.4816 | 0.6272 |
+
+The plain human text scores **0.6793**, above the 0.65 AI threshold, which makes it a false positive. Both signals push it up together, so averaging them doesn't help in this case.
 
 
 ---

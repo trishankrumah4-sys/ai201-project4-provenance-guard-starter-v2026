@@ -63,9 +63,17 @@ def sentence_length_spread(text: str) -> float:
     Watch the edge case: a one-sentence submission has no spread at all, and
     `stdev` raises on fewer than two values. Decide what that should return
     before the attack set decides for you.
+
+    Mine: stdev of the word count per sentence, divided by the mean (the
+    coefficient of variation). 0.0 = every sentence the same length. Higher =
+    more varied = more human-like. Fewer than 2 sentences returns 0.0.
     """
-    # TODO: replace this
-    return 0.0
+    lengths = [len(words(s)) for s in sentences(text)]
+    lengths = [n for n in lengths if n > 0]
+    if len(lengths) < 2:
+        return 0.0
+    mean = statistics.mean(lengths)
+    return round(statistics.stdev(lengths) / mean, 4)
 
 
 def type_token_ratio(text: str) -> float:
@@ -79,9 +87,13 @@ def type_token_ratio(text: str) -> float:
     longer, because common words repeat. Two texts of different lengths aren't
     directly comparable on it, and if your test inputs vary a lot in length,
     that alone can look like a signal.
+
+    Mine: unique words / total words. 0 words returns 0.0.
     """
-    # TODO: replace this
-    return 0.0
+    tokens = words(text)
+    if not tokens:
+        return 0.0
+    return round(len(set(tokens)) / len(tokens), 4)
 
 
 def punctuation_density(text: str) -> float:
@@ -93,9 +105,21 @@ def punctuation_density(text: str) -> float:
         semicolons, dashes — is a real choice. Semicolons and em dashes are
         more interesting than full stops, because they vary more between
         writers.
+
+    Mine: punctuation marks per word. Ordinary marks (. , ! ? " …) count 1;
+    the more distinctive ones (; : — – ( )) count 2. Apostrophes and hyphens
+    inside words aren't counted. 0 words returns 0.0.
     """
-    # TODO: replace this
-    return 0.0
+    tokens = words(text)
+    if not tokens:
+        return 0.0
+    marks = sum(1 for ch in text if ch in _ORDINARY_PUNCT)
+    marks += 2 * sum(1 for ch in text if ch in _DISTINCTIVE_PUNCT)
+    return round(marks / len(tokens), 4)
+
+
+_ORDINARY_PUNCT = set('.,!?"…“”')
+_DISTINCTIVE_PUNCT = set(";:—–()")
 
 
 # ── Combining them ───────────────────────────────────────────────────────────
@@ -121,9 +145,31 @@ def style_signal(text: str) -> float:
     clearly human, plain conventional human writing, lightly-edited AI — before
     you trust it. Plain and ordinary, not formal: formal prose reads as *human*
     to signal one, and it is plain writing that gets accused.
+
+    Mine: each measure is mapped onto 0–1 with clamped linear scaling, flipped
+    so that higher = more AI-like, and the three are averaged equally.
+
+        measure                 AI-like end (1.0)   human-like end (0.0)
+        sentence_length_spread  0.0                 0.8 or more
+        type_token_ratio        0.60 or less        0.95 or more
+        punctuation_density     0.05 or less        0.25 or more
+
+    Why these ranges: on the Milestone 3 texts, spread ran from 0.04 (AI) to
+    1.08 (casual human), so 0.8 marks "clearly varied". Short texts all have a
+    type-token ratio around 0.80–0.85, so its range is narrow and this measure
+    moves the score only a little. Punctuation per word sat between 0.12 and
+    0.16 on all three, so 0.05–0.25 brackets that with room either side.
     """
-    # TODO: replace this
-    return 0.5
+    spread = _scale(sentence_length_spread(text), ai_end=0.0, human_end=0.8)
+    ttr = _scale(type_token_ratio(text), ai_end=0.60, human_end=0.95)
+    punct = _scale(punctuation_density(text), ai_end=0.05, human_end=0.25)
+    return round((spread + ttr + punct) / 3, 4)
+
+
+def _scale(value: float, ai_end: float, human_end: float) -> float:
+    """Clamped linear map: `ai_end` -> 1.0 (AI-like), `human_end` -> 0.0."""
+    score = (human_end - value) / (human_end - ai_end)
+    return min(max(score, 0.0), 1.0)
 
 
 if __name__ == "__main__":
