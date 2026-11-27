@@ -70,11 +70,11 @@ The system should have a very low tolerance for wrongly flagging people. If some
 
 <!-- Your criterion. -->
 
-
+Across my test set, at least 2 inputs land on each of the three labels (high-confidence AI, high-confidence human, unsure), in each of three trials.
 
 **Why this target:**
 
-
+The unsure label is what protects writers whose work only looks AI-like. If it never shows up, borderline human writing gets pushed into a confident label instead.
 
 ---
 
