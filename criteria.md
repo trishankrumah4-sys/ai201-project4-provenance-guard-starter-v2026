@@ -58,11 +58,11 @@ AI detection systems are not always accurate, and human writing can sometimes sh
 
 <!-- Your criterion. -->
 
-
+Across 5 clearly-AI pieces and 5 clearly-human pieces, the average clearly-AI score is at least 0.3 higher than the average clearly-human score, in each of three trials.
 
 **Why this target:**
 
-
+The system should have a very low tolerance for wrongly flagging people. If someone genuinely wrote their work independently, their writing should score clearly apart from AI text, so they don't have to worry about being incorrectly flagged.
 
 ---
 
