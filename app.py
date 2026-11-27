@@ -33,6 +33,10 @@ import config
 
 app = Flask(__name__)
 
+# Text longer than this is trimmed to its first MAX_TEXT_CHARS characters and
+# scored normally (criterion 5).
+MAX_TEXT_CHARS = 10_000
+
 
 # ── Rate limiting — UNIT 8 ────────────────────────────────────────────────────
 # Off until you turn it on. In unit 8, Milestone 1:
@@ -199,14 +203,53 @@ def submit():
     what should this do when `text` is missing, empty, or enormous? A crash on
     a malformed input is one of the most common real failures there is.
     """
-    # Milestone 3, pass 1: a hardcoded response, to prove the route answers.
+    import detector
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        payload = {}
+
+    text = payload.get("text")
+    creator_id = payload.get("creator_id") or "unknown"
+
+    def reject(status, error, message):
+        """Refuse the input, leave a trace in the log, and say why."""
+        audit.log_rejection(creator_id=creator_id, reason=error)
+        return jsonify({"error": error, "message": message}), status
+
+    if not isinstance(text, str):
+        return reject(400, "missing_text", "Send the writing to check in the 'text' field.")
+    if not text.strip():
+        return reject(400, "empty_text", "The 'text' field is empty.")
+
+    # Long writing is trimmed, not turned away (criterion 5).
+    text = text[:MAX_TEXT_CHARS]
+
+    try:
+        model_score = detector.model_signal(text)
+    except ValueError:
+        return reject(400, "text_too_short", "Send at least a few sentences.")
+    except detector.DetectorUnavailable:
+        return reject(503, "detector_unavailable",
+                      "The detector model isn't available right now. Try again shortly.")
+
+    content_id = str(uuid.uuid4())
+
+    audit.log_decision(
+        content_id=content_id,
+        creator_id=creator_id,
+        guess="pending",
+        model_score=model_score,
+        status="decided",
+    )
+
     return jsonify({
-        "content_id": "placeholder-content-id",
-        "guess": "pending",
-        "confidence": 0.0,
-        "label": "PLACEHOLDER — no decision yet.",
-        "model_score": 0.0,
-        "style_score": 0.0,
+        "content_id": content_id,
+        "guess": "pending",      # Milestone 5
+        "confidence": None,      # Milestone 4: the combined score
+        "label": "pending",      # Milestone 5
+        "model_score": model_score,
+        "style_score": None,     # Milestone 4: stylometry.style_signal
     })
 
 

@@ -121,14 +121,41 @@
      two off the response, so leaving them out costs you next unit's
      diagnostics. -->
 
+Milestone 3: only the model signal is wired in. `guess`, `confidence`,
+`label` and `style_score` are placeholders until Milestones 4 and 5. The
+service runs on port 5001 because macOS AirPlay Receiver uses 5000.
+
 ```bash
-$ curl -X POST http://127.0.0.1:5000/submit \
+$ curl -X POST http://127.0.0.1:5001/submit \
   -H "Content-Type: application/json" \
-  -d '{"text": "...", "creator_id": "..."}'
+  -d '{"text": "I started running last spring because my doctor told me to. The first few weeks were hard, and I could barely make it around the block. Over time it got easier, and now I run three times a week.", "creator_id": "trisha"}'
 ```
 
 ```json
+{
+  "confidence": null,
+  "content_id": "f61f31e2-a81b-412c-bfbb-d26739de0a39",
+  "guess": "pending",
+  "label": "pending",
+  "model_score": 0.8404,
+  "style_score": null
+}
+```
 
+Its entry in `logs/audit.jsonl`:
+
+```json
+{
+  "combined_score": null,
+  "content_id": "f61f31e2-a81b-412c-bfbb-d26739de0a39",
+  "creator_id": "trisha",
+  "guess": "pending",
+  "label": null,
+  "model_score": 0.8404,
+  "status": "decided",
+  "style_score": null,
+  "timestamp": "2026-11-27T23:44:40+00:00"
+}
 ```
 
 **An appeal**

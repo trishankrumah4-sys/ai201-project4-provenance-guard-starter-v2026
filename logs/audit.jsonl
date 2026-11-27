@@ -1,0 +1,14 @@
+{"timestamp": "2026-11-27T23:42:20+00:00", "creator_id": "trisha", "event": "rejected", "status": "rejected", "reason": "missing_text"}
+{"timestamp": "2026-11-27T23:42:24+00:00", "content_id": "0bcd5925-30c3-4bf8-8281-4db80647f84f", "creator_id": "trisha", "guess": "pending", "model_score": 0.7676, "style_score": null, "combined_score": null, "label": null, "status": "decided"}
+{"timestamp": "2026-11-27T23:42:24+00:00", "creator_id": "trisha", "event": "rejected", "status": "rejected", "reason": "missing_text"}
+{"timestamp": "2026-11-27T23:42:24+00:00", "creator_id": "trisha", "event": "rejected", "status": "rejected", "reason": "empty_text"}
+{"timestamp": "2026-11-27T23:42:24+00:00", "creator_id": "trisha", "event": "rejected", "status": "rejected", "reason": "empty_text"}
+{"timestamp": "2026-11-27T23:42:24+00:00", "creator_id": "trisha", "event": "rejected", "status": "rejected", "reason": "text_too_short"}
+{"timestamp": "2026-11-27T23:42:24+00:00", "creator_id": "trisha", "event": "rejected", "status": "rejected", "reason": "missing_text"}
+{"timestamp": "2026-11-27T23:42:24+00:00", "creator_id": "unknown", "event": "rejected", "status": "rejected", "reason": "missing_text"}
+{"timestamp": "2026-11-27T23:42:24+00:00", "creator_id": "unknown", "event": "rejected", "status": "rejected", "reason": "missing_text"}
+{"timestamp": "2026-11-27T23:42:24+00:00", "content_id": "8d7d4745-f0ba-4869-b8a0-081bde36daec", "creator_id": "trisha", "guess": "pending", "model_score": 0.9972, "style_score": null, "combined_score": null, "label": null, "status": "decided"}
+{"timestamp": "2026-11-27T23:44:40+00:00", "content_id": "f61f31e2-a81b-412c-bfbb-d26739de0a39", "creator_id": "trisha", "guess": "pending", "model_score": 0.8404, "style_score": null, "combined_score": null, "label": null, "status": "decided"}
+{"timestamp": "2026-11-27T23:44:40+00:00", "creator_id": "trisha", "event": "rejected", "status": "rejected", "reason": "missing_text"}
+{"timestamp": "2026-11-27T23:44:40+00:00", "creator_id": "trisha", "event": "rejected", "status": "rejected", "reason": "empty_text"}
+{"timestamp": "2026-11-27T23:44:40+00:00", "content_id": "8cd1bd69-d15c-459a-9bdb-036fedf29203", "creator_id": "trisha", "guess": "pending", "model_score": 0.9968, "style_score": null, "combined_score": null, "label": null, "status": "decided"}
