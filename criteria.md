@@ -94,11 +94,11 @@ An appeal is the only way a wrongly flagged writer can push back. If even one ge
 
 <!-- Your criterion. -->
 
-
+Of 6 bad-input tests (2 missing text, 2 empty text, 2 over 10,000 characters), all 6 are handled without the service crashing: missing or empty text returns a 400 error with a clear message and is not scored, and text over 10,000 characters is trimmed to the first 10,000 and scored normally.
 
 **Why this target:**
 
-
+A writer with a long piece shouldn't be turned away just for its length, so long text is trimmed and still scored. Missing or empty text can't be judged at all, so it should get a clear error instead of a made-up score.
 
 ---
 
