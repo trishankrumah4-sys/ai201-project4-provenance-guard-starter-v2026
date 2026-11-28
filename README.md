@@ -793,6 +793,8 @@ Most of the per-request cost is the one-off model load. After that, a short subm
 
 Decision: a missing creator_id now returns 400, because an anonymous submission can't be appealed or rate-limited fairly.
 
+For 100 people a day, one submission each: 100 × 0.0241 s = 2.41 s of warm compute, plus one cold start of about 4.3 s while gpt2 loads, so about 6.7 s of compute per day. Per-request compute is tiny; the real cost is memory: the model needs about 550 MB held in RAM all day, which is over a 512 MB free host. That's why this runs on Path B.
+
 **Run Log — Before**
 
 Three trials of the five capstone criteria (`criteria.md`, `## Capstone criteria`). Each trial ran `python capstone_eval.py --trial N --label before` (`capstone_eval.py::main`) against port 5001, with the service restarted before each one and nothing changed in between. The raw output (every request, its response and the log entries it produced) is in `results/capstone_1_before.json`, `capstone_2_before.json` and `capstone_3_before.json`. Each request is matched to its log entries by reading the log length just before it and the new entries just after. The C1 requests have no usable `creator_id`, so they share one rate-limit bucket per IP address and were paced 13 seconds apart. Every other request had its own `creator_id`. No request got a 429 in any trial.
@@ -935,3 +937,25 @@ The `missing text` request's log entry in after trial 1, from `results/capstone_
 
 It helped: C5 went from 19 of 20 to 20 of 20 in every trial. Nothing got worse: C1–C4 stayed at 10 of 10, the C3 labels were identical to before, and warm requests stayed well under 50 ms (slowest 28.6 ms).
 
+**What's Still Broken**
+
+All five capstone criteria are MET after the fix, so the honest finding is that some targets were set too low:
+
+- C3 only tested easy English. The 'fewer than half a–z letters' rule has never been tested near its edge, e.g. a paragraph half English, half Spanish with accents, or English full of non-English names. A writer there could be wrongly turned away, which is the harm this criterion guards against. I'd tighten C3 by adding 10 hard mixed-language cases.
+- C4 met with room (slowest ~30 ms vs 50 ms). I'd tighten it to 35 ms.
+- C1 and C2 can't go above 10 of 10, but their inputs were the obvious cases.
+- Carried over from unit 8, out of scope here: signal one still scores plain, clear human writing as AI-like (my writing averaged 0.62 vs AI 0.65), and evasion with typos still gets through. Validation can't fix those; they need a different first signal.
+
+I stopped here because the capstone scope was one hardening layer, and these are signal problems, not input problems.
+
+**What I'd Do Next**
+
+If this were real and I had another unit, I'd first test the validation rule against hard mixed-language English: half-English, half-Spanish paragraphs, and English heavy with accented names. The new layer's worst possible failure is turning away a real writer for their language, and that edge has never been tested.
+
+**How I Used AI**
+
+**Moment 1 — scope.** I asked Claude to compare shapes A, B and C for Provenance Guard. It suggested B, building on my unit 8 'What's Still Broken' list, and drafted the scope and out-of-scope paragraphs. I chose B and kept the scope to one validation layer.
+
+**Moment 2 — criteria.** Claude offered two target options for each of five areas; I picked the targets (10/10, 10/10, 10/10, under 50 ms, 20/20), and Claude drafted the criteria wording and the 'why' under each from my choices. I reviewed them and committed them before running any trials.
+
+**Moment 3 — testing honestly.** Claude Code caught that invalid creator_ids share one rate-limit bucket and paced them so C1 tested validation, not the limiter. Its clean-checkout test found that run_eval.py crashed without my_writing/. It flagged that C5's missing-text entry logged text_length null. I called that MISSED rather than taking the generous reading, and fixed it as my one improvement.
