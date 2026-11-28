@@ -58,7 +58,8 @@ def request_meta() -> dict:
     return {
         "endpoint": request.path,
         "duration_ms": duration_ms,
-        "text_length": len(text) if isinstance(text, str) else None,
+        # 0 when the text field is missing or not a string: no characters came in.
+        "text_length": len(text) if isinstance(text, str) else 0,
     }
 
 

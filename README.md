@@ -799,11 +799,11 @@ Three trials of the five capstone criteria (`criteria.md`, `## Capstone criteria
 
 | Criterion | Target | Run 1 | Run 2 | Run 3 | Verdict |
 |---|---|---|---|---|---|
-| C1. Bad creator_id is rejected | 10 of 10: 400 invalid_creator_id and logged as a rejection, each trial | 10 of 10 | 10 of 10 | 10 of 10 |  |
-| C2. Unscorable text is never labeled AI | 10 of 10: 400 (no_scorable_text or unsupported_language), no label, each trial | 10 of 10 | 10 of 10 | 10 of 10 |  |
-| C3. Real English is not wrongly rejected | 10 of 10 scored (200 with a label), each trial | 10 of 10 | 10 of 10 | 10 of 10 |  |
-| C4. The extension doesn't slow the service down | 10 of 10 warm requests under 50 ms (duration_ms), each trial | 10 of 10 (slowest 28.0 ms, avg 23.8) | 10 of 10 (slowest 30.0 ms, avg 24.8) | 10 of 10 (slowest 27.3 ms, avg 24.3) |  |
-| C5. Every request leaves a record | 20 of 20 logged with duration_ms, text_length and a label or reason, each trial | 19 of 20 | 19 of 20 | 19 of 20 |  |
+| C1. Bad creator_id is rejected | 10 of 10: 400 invalid_creator_id and logged as a rejection, each trial | 10 of 10 | 10 of 10 | 10 of 10 | **MET** |
+| C2. Unscorable text is never labeled AI | 10 of 10: 400 (no_scorable_text or unsupported_language), no label, each trial | 10 of 10 | 10 of 10 | 10 of 10 | **MET** |
+| C3. Real English is not wrongly rejected | 10 of 10 scored (200 with a label), each trial | 10 of 10 | 10 of 10 | 10 of 10 | **MET** |
+| C4. The extension doesn't slow the service down | 10 of 10 warm requests under 50 ms (duration_ms), each trial | 10 of 10 (slowest 28.0 ms, avg 23.8) | 10 of 10 (slowest 30.0 ms, avg 24.8) | 10 of 10 (slowest 27.3 ms, avg 24.3) | **MET** |
+| C5. Every request leaves a record | 20 of 20 logged with duration_ms, text_length and a label or reason, each trial | 19 of 20 | 19 of 20 | 19 of 20 | **MISSED** |
 
 The C5 miss is the same request in every trial: the one with **no `text` field**. It was logged as `missing_text` with `duration_ms`, but its `text_length` is `null`, because no text was received. `capstone_eval.py::has_record` counts `text_length` only when it's a number, so this entry fails the check. All 20 requests in every trial did leave exactly one log entry.
 
@@ -893,3 +893,45 @@ C5: 20 mixed requests and the one log entry each produced. The `missing text` en
 {"case": "Chinese", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r9", "event": "rejected", "reason": "unsupported_language", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 18, "status": "rejected"}}
 {"case": "Russian", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r10", "event": "rejected", "reason": "unsupported_language", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 31, "status": "rejected"}}
 ```
+
+**Verdicts and Diagnosis**
+
+- **C1–C4 MET:** all three trials hit 10 of 10. Honest note: C1–C3 can't be tightened numerically, but the test inputs were easy. C3 never tried a hard mixed case like a half-English, half-Spanish paragraph. C4 met with room (slowest 30 ms vs 50 ms); I'd tighten it to 35 ms.
+- **C5 MISSED** (19 of 20 in all three trials). Stage: `app.py::request_meta`. Mechanism: it computes `text_length` only when text is a string, so a request with no text field logs `text_length` null instead of 0. The one request type about missing text leaves an incomplete record. One bug, same miss in every trial.
+
+**The Improvement**
+
+**What changed:** one line in `app.py::request_meta`. `text_length` is now `0` when the `text` field is missing or isn't a string, instead of `null`. Nothing else changed: no validation, signals, scoring, thresholds, limits or criteria.
+
+**Why:** it's aimed at the C5 diagnosis. The only incomplete record in every before trial was the request with no `text` field, logged with `"text_length": null`. No characters came in, so 0 is the true length, and every rejection now has a complete record.
+
+**Run Log — After**
+
+The same three trials, run the same way: `python capstone_eval.py --trial N --label after` (`capstone_eval.py::main`), with the service restarted before each. The raw output is in `results/capstone_1_after.json`, `capstone_2_after.json` and `capstone_3_after.json`. No request got a 429.
+
+| Criterion | Target | Run 1 | Run 2 | Run 3 | Verdict |
+|---|---|---|---|---|---|
+| C1. Bad creator_id is rejected | 10 of 10: 400 invalid_creator_id and logged as a rejection, each trial | 10 of 10 | 10 of 10 | 10 of 10 | **MET** |
+| C2. Unscorable text is never labeled AI | 10 of 10: 400 (no_scorable_text or unsupported_language), no label, each trial | 10 of 10 | 10 of 10 | 10 of 10 | **MET** |
+| C3. Real English is not wrongly rejected | 10 of 10 scored (200 with a label), each trial | 10 of 10 | 10 of 10 | 10 of 10 | **MET** |
+| C4. The extension doesn't slow the service down | 10 of 10 warm requests under 50 ms (duration_ms), each trial | 10 of 10 (slowest 28.6 ms, avg 24.5) | 10 of 10 (slowest 27.6 ms, avg 23.8) | 10 of 10 (slowest 27.7 ms, avg 23.4) | **MET** |
+| C5. Every request leaves a record | 20 of 20 logged with duration_ms, text_length and a label or reason, each trial | 20 of 20 | 20 of 20 | 20 of 20 | **MET** |
+
+The `missing text` request's log entry in after trial 1, from `results/capstone_1_after.json`:
+
+```json
+{"creator_id": "cap_c5_t1_after_r1", "event": "rejected", "reason": "missing_text", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 0, "status": "rejected"}
+```
+
+**Before vs after**
+
+| Criterion | Before: Run 1 / 2 / 3 | Before | After: Run 1 / 2 / 3 | After |
+|---|---|---|---|---|
+| C1. Bad creator_id is rejected | 10 / 10 / 10 of 10 | MET | 10 / 10 / 10 of 10 | MET |
+| C2. Unscorable text is never labeled AI | 10 / 10 / 10 of 10 | MET | 10 / 10 / 10 of 10 | MET |
+| C3. Real English is not wrongly rejected | 10 / 10 / 10 of 10 | MET | 10 / 10 / 10 of 10 | MET |
+| C4. The extension doesn't slow the service down | 10 / 10 / 10 of 10 (slowest 28.0 / 30.0 / 27.3 ms) | MET | 10 / 10 / 10 of 10 (slowest 28.6 / 27.6 / 27.7 ms) | MET |
+| C5. Every request leaves a record | 19 / 19 / 19 of 20 | MISSED | 20 / 20 / 20 of 20 | **MET** |
+
+It helped: C5 went from 19 of 20 to 20 of 20 in every trial. Nothing got worse: C1–C4 stayed at 10 of 10, the C3 labels were identical to before, and warm requests stayed well under 50 ms (slowest 28.6 ms).
+

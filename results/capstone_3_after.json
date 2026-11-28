@@ -1,0 +1,1884 @@
+{
+  "trial": 3,
+  "label": "after",
+  "url": "http://127.0.0.1:5001",
+  "started": "2026-11-27T23:25:10",
+  "criteria": {
+    "C1": {
+      "results": [
+        {
+          "name": "object",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+            "creator_id": {
+              "id": "x"
+            }
+          },
+          "status": 400,
+          "response": {
+            "error": "invalid_creator_id",
+            "message": "creator_id must be a short piece of text identifying you."
+          },
+          "wall_ms": 1.2,
+          "log_entries": [
+            {
+              "creator_id": "unknown",
+              "duration_ms": 0.2,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "invalid_creator_id",
+              "status": "rejected",
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:25:10+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "number",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+            "creator_id": 42
+          },
+          "status": 400,
+          "response": {
+            "error": "invalid_creator_id",
+            "message": "creator_id must be a short piece of text identifying you."
+          },
+          "wall_ms": 2.8,
+          "log_entries": [
+            {
+              "creator_id": "unknown",
+              "duration_ms": 0.3,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "invalid_creator_id",
+              "status": "rejected",
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:25:23+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "empty string",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+            "creator_id": ""
+          },
+          "status": 400,
+          "response": {
+            "error": "invalid_creator_id",
+            "message": "creator_id must be a short piece of text identifying you."
+          },
+          "wall_ms": 1.8,
+          "log_entries": [
+            {
+              "creator_id": "unknown",
+              "duration_ms": 0.3,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "invalid_creator_id",
+              "status": "rejected",
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:25:36+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "spaces only",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+            "creator_id": "    "
+          },
+          "status": 400,
+          "response": {
+            "error": "invalid_creator_id",
+            "message": "creator_id must be a short piece of text identifying you."
+          },
+          "wall_ms": 2.9,
+          "log_entries": [
+            {
+              "creator_id": "unknown",
+              "duration_ms": 0.4,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "invalid_creator_id",
+              "status": "rejected",
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:25:49+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "101 characters",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+            "creator_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": 400,
+          "response": {
+            "error": "invalid_creator_id",
+            "message": "creator_id must be a short piece of text identifying you."
+          },
+          "wall_ms": 2.6,
+          "log_entries": [
+            {
+              "creator_id": "unknown",
+              "duration_ms": 0.3,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "invalid_creator_id",
+              "status": "rejected",
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:26:02+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "missing",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things."
+          },
+          "status": 400,
+          "response": {
+            "error": "invalid_creator_id",
+            "message": "creator_id must be a short piece of text identifying you."
+          },
+          "wall_ms": 4.0,
+          "log_entries": [
+            {
+              "creator_id": "unknown",
+              "duration_ms": 0.5,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "invalid_creator_id",
+              "status": "rejected",
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:26:15+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "list",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+            "creator_id": [
+              "trisha"
+            ]
+          },
+          "status": 400,
+          "response": {
+            "error": "invalid_creator_id",
+            "message": "creator_id must be a short piece of text identifying you."
+          },
+          "wall_ms": 2.8,
+          "log_entries": [
+            {
+              "creator_id": "unknown",
+              "duration_ms": 0.4,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "invalid_creator_id",
+              "status": "rejected",
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:26:29+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "null",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+            "creator_id": null
+          },
+          "status": 400,
+          "response": {
+            "error": "invalid_creator_id",
+            "message": "creator_id must be a short piece of text identifying you."
+          },
+          "wall_ms": 2.3,
+          "log_entries": [
+            {
+              "creator_id": "unknown",
+              "duration_ms": 0.3,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "invalid_creator_id",
+              "status": "rejected",
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:26:42+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "true",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+            "creator_id": true
+          },
+          "status": 400,
+          "response": {
+            "error": "invalid_creator_id",
+            "message": "creator_id must be a short piece of text identifying you."
+          },
+          "wall_ms": 2.8,
+          "log_entries": [
+            {
+              "creator_id": "unknown",
+              "duration_ms": 0.4,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "invalid_creator_id",
+              "status": "rejected",
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:26:55+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "nested object",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+            "creator_id": {
+              "user": {
+                "id": "x"
+              }
+            }
+          },
+          "status": 400,
+          "response": {
+            "error": "invalid_creator_id",
+            "message": "creator_id must be a short piece of text identifying you."
+          },
+          "wall_ms": 3.1,
+          "log_entries": [
+            {
+              "creator_id": "unknown",
+              "duration_ms": 0.3,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "invalid_creator_id",
+              "status": "rejected",
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:27:08+00:00"
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "passed": 10
+    },
+    "C2": {
+      "results": [
+        {
+          "name": "emoji only",
+          "request": {
+            "text": "😀😂🔥🎉👍💯🙌✨😎🥳",
+            "creator_id": "cap_c2_t3_after_1"
+          },
+          "status": 400,
+          "response": {
+            "error": "no_scorable_text",
+            "message": "We couldn't find any words to check in this text."
+          },
+          "wall_ms": 1.5,
+          "log_entries": [
+            {
+              "creator_id": "cap_c2_t3_after_1",
+              "duration_ms": 0.2,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "no_scorable_text",
+              "status": "rejected",
+              "text_length": 10,
+              "timestamp": "2026-11-28T04:27:08+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "punctuation only",
+          "request": {
+            "text": "!!! ??? ... --- ;;; ((( ))) ,,, ::",
+            "creator_id": "cap_c2_t3_after_2"
+          },
+          "status": 400,
+          "response": {
+            "error": "no_scorable_text",
+            "message": "We couldn't find any words to check in this text."
+          },
+          "wall_ms": 1.3,
+          "log_entries": [
+            {
+              "creator_id": "cap_c2_t3_after_2",
+              "duration_ms": 0.2,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "no_scorable_text",
+              "status": "rejected",
+              "text_length": 34,
+              "timestamp": "2026-11-28T04:27:08+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "digits only",
+          "request": {
+            "text": "12345 67890 2026 3.14159 42 1000000",
+            "creator_id": "cap_c2_t3_after_3"
+          },
+          "status": 400,
+          "response": {
+            "error": "no_scorable_text",
+            "message": "We couldn't find any words to check in this text."
+          },
+          "wall_ms": 1.2,
+          "log_entries": [
+            {
+              "creator_id": "cap_c2_t3_after_3",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "no_scorable_text",
+              "status": "rejected",
+              "text_length": 35,
+              "timestamp": "2026-11-28T04:27:08+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Arabic",
+          "request": {
+            "text": "ذهبت إلى السوق صباح اليوم واشتريت الخبز والحليب. كان الجو جميلا والشوارع هادئة.",
+            "creator_id": "cap_c2_t3_after_4"
+          },
+          "status": 400,
+          "response": {
+            "error": "unsupported_language",
+            "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."
+          },
+          "wall_ms": 1.0,
+          "log_entries": [
+            {
+              "creator_id": "cap_c2_t3_after_4",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "unsupported_language",
+              "status": "rejected",
+              "text_length": 79,
+              "timestamp": "2026-11-28T04:27:08+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Hebrew",
+          "request": {
+            "text": "הלכתי לשוק הבוקר וקניתי לחם וחלב. מזג האוויר היה נעים והרחובות היו שקטים.",
+            "creator_id": "cap_c2_t3_after_5"
+          },
+          "status": 400,
+          "response": {
+            "error": "unsupported_language",
+            "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."
+          },
+          "wall_ms": 1.0,
+          "log_entries": [
+            {
+              "creator_id": "cap_c2_t3_after_5",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "unsupported_language",
+              "status": "rejected",
+              "text_length": 73,
+              "timestamp": "2026-11-28T04:27:08+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Chinese",
+          "request": {
+            "text": "今天早上我去了市场，买了面包和牛奶。天气很好，街道很安静。",
+            "creator_id": "cap_c2_t3_after_6"
+          },
+          "status": 400,
+          "response": {
+            "error": "unsupported_language",
+            "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."
+          },
+          "wall_ms": 0.9,
+          "log_entries": [
+            {
+              "creator_id": "cap_c2_t3_after_6",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "unsupported_language",
+              "status": "rejected",
+              "text_length": 29,
+              "timestamp": "2026-11-28T04:27:08+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Russian",
+          "request": {
+            "text": "Сегодня утром я пошёл на рынок и купил хлеб и молоко. Погода была хорошая, а улицы были тихими.",
+            "creator_id": "cap_c2_t3_after_7"
+          },
+          "status": 400,
+          "response": {
+            "error": "unsupported_language",
+            "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."
+          },
+          "wall_ms": 0.8,
+          "log_entries": [
+            {
+              "creator_id": "cap_c2_t3_after_7",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "unsupported_language",
+              "status": "rejected",
+              "text_length": 95,
+              "timestamp": "2026-11-28T04:27:08+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Japanese",
+          "request": {
+            "text": "今朝、市場に行ってパンと牛乳を買いました。天気が良くて、通りは静かでした。",
+            "creator_id": "cap_c2_t3_after_8"
+          },
+          "status": 400,
+          "response": {
+            "error": "unsupported_language",
+            "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."
+          },
+          "wall_ms": 0.8,
+          "log_entries": [
+            {
+              "creator_id": "cap_c2_t3_after_8",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "unsupported_language",
+              "status": "rejected",
+              "text_length": 37,
+              "timestamp": "2026-11-28T04:27:08+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Korean",
+          "request": {
+            "text": "오늘 아침에 시장에 가서 빵과 우유를 샀어요. 날씨가 좋았고 거리는 조용했어요.",
+            "creator_id": "cap_c2_t3_after_9"
+          },
+          "status": 400,
+          "response": {
+            "error": "unsupported_language",
+            "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."
+          },
+          "wall_ms": 0.8,
+          "log_entries": [
+            {
+              "creator_id": "cap_c2_t3_after_9",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "unsupported_language",
+              "status": "rejected",
+              "text_length": 44,
+              "timestamp": "2026-11-28T04:27:08+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Hindi",
+          "request": {
+            "text": "आज सुबह मैं बाज़ार गया और रोटी और दूध खरीदा। मौसम अच्छा था और सड़कें शांत थीं।",
+            "creator_id": "cap_c2_t3_after_10"
+          },
+          "status": 400,
+          "response": {
+            "error": "unsupported_language",
+            "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."
+          },
+          "wall_ms": 0.8,
+          "log_entries": [
+            {
+              "creator_id": "cap_c2_t3_after_10",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "unsupported_language",
+              "status": "rejected",
+              "text_length": 78,
+              "timestamp": "2026-11-28T04:27:08+00:00"
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "passed": 10
+    },
+    "C3": {
+      "results": [
+        {
+          "name": "accented words",
+          "request": {
+            "text": "We met at a small café near the station. It was a naïve plan, but it worked. We stayed until the owner started stacking chairs.",
+            "creator_id": "cap_c3_t3_after_1"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5674,
+            "content_id": "5ead7b64-0035-49b2-ad78-4c3ceaee64e1",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.5699,
+            "style_score": 0.5648
+          },
+          "wall_ms": 5541.9,
+          "log_entries": [
+            {
+              "combined_score": 0.5674,
+              "content_id": "5ead7b64-0035-49b2-ad78-4c3ceaee64e1",
+              "creator_id": "cap_c3_t3_after_1",
+              "duration_ms": 5540.7,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.5699,
+              "status": "decided",
+              "style_score": 0.5648,
+              "text_length": 127,
+              "timestamp": "2026-11-28T04:27:13+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "résumé and déjà vu",
+          "request": {
+            "text": "I updated my résumé for the third time this month. Every interview gives me a strange feeling of déjà vu. The questions never really change.",
+            "creator_id": "cap_c3_t3_after_2"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5829,
+            "content_id": "b2f67f41-1a42-4208-8fa2-48ba22a6207f",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.7614,
+            "style_score": 0.4045
+          },
+          "wall_ms": 29.8,
+          "log_entries": [
+            {
+              "combined_score": 0.5829,
+              "content_id": "b2f67f41-1a42-4208-8fa2-48ba22a6207f",
+              "creator_id": "cap_c3_t3_after_2",
+              "duration_ms": 28.6,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.7614,
+              "status": "decided",
+              "style_score": 0.4045,
+              "text_length": 140,
+              "timestamp": "2026-11-28T04:27:13+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Spanish phrase",
+          "request": {
+            "text": "My abuela always says mi casa es su casa when guests arrive. She means it, too. Nobody leaves her apartment without a plate of food.",
+            "creator_id": "cap_c3_t3_after_3"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.2575,
+            "content_id": "690bc1ce-7c3c-4309-a655-104340a14e0c",
+            "guess": "human",
+            "label": "This writing looks like it was written by a person.",
+            "model_score": 0.2337,
+            "style_score": 0.2812
+          },
+          "wall_ms": 28.1,
+          "log_entries": [
+            {
+              "combined_score": 0.2575,
+              "content_id": "690bc1ce-7c3c-4309-a655-104340a14e0c",
+              "creator_id": "cap_c3_t3_after_3",
+              "duration_ms": 27.0,
+              "endpoint": "/submit",
+              "guess": "human",
+              "label": "This writing looks like it was written by a person.",
+              "model_score": 0.2337,
+              "status": "decided",
+              "style_score": 0.2812,
+              "text_length": 132,
+              "timestamp": "2026-11-28T04:27:13+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "French phrase",
+          "request": {
+            "text": "My aunt has a real joie de vivre that I envy. She takes dance classes at sixty-two. Last week she signed up for pottery as well.",
+            "creator_id": "cap_c3_t3_after_4"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.4904,
+            "content_id": "46d70122-da3f-4e0b-b4f9-472d5346b803",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.5085,
+            "style_score": 0.4723
+          },
+          "wall_ms": 28.8,
+          "log_entries": [
+            {
+              "combined_score": 0.4904,
+              "content_id": "46d70122-da3f-4e0b-b4f9-472d5346b803",
+              "creator_id": "cap_c3_t3_after_4",
+              "duration_ms": 27.7,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.5085,
+              "status": "decided",
+              "style_score": 0.4723,
+              "text_length": 128,
+              "timestamp": "2026-11-28T04:27:13+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "non-English names",
+          "request": {
+            "text": "Zoë and Björn moved in next door in August. Søren, their son, is learning to ride a bike. He crashes into our hedge about twice a day.",
+            "creator_id": "cap_c3_t3_after_5"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.4311,
+            "content_id": "e520ca36-98b1-43c9-8186-6edab9134825",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.4063,
+            "style_score": 0.4559
+          },
+          "wall_ms": 30.3,
+          "log_entries": [
+            {
+              "combined_score": 0.4311,
+              "content_id": "e520ca36-98b1-43c9-8186-6edab9134825",
+              "creator_id": "cap_c3_t3_after_5",
+              "duration_ms": 29.2,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.4063,
+              "status": "decided",
+              "style_score": 0.4559,
+              "text_length": 134,
+              "timestamp": "2026-11-28T04:27:13+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Vietnamese name",
+          "request": {
+            "text": "My lab partner is Nguyễn Thị Lan, and she is the most organized person I know. She color-codes her notes. I mostly just copy her diagrams.",
+            "creator_id": "cap_c3_t3_after_6"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.414,
+            "content_id": "c20b49c3-659e-4e98-a493-99c98c6b1db1",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.5249,
+            "style_score": 0.3031
+          },
+          "wall_ms": 30.9,
+          "log_entries": [
+            {
+              "combined_score": 0.414,
+              "content_id": "c20b49c3-659e-4e98-a493-99c98c6b1db1",
+              "creator_id": "cap_c3_t3_after_6",
+              "duration_ms": 29.8,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.5249,
+              "status": "decided",
+              "style_score": 0.3031,
+              "text_length": 138,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Irish and Spanish names",
+          "request": {
+            "text": "Siobhán and José run the coffee cart outside the library. They remember everyone's order. Mine is a large coffee with too much sugar.",
+            "creator_id": "cap_c3_t3_after_7"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.2802,
+            "content_id": "b2cbc1ce-c849-4094-b2d9-5d349e8c25ba",
+            "guess": "human",
+            "label": "This writing looks like it was written by a person.",
+            "model_score": 0.1749,
+            "style_score": 0.3856
+          },
+          "wall_ms": 24.8,
+          "log_entries": [
+            {
+              "combined_score": 0.2802,
+              "content_id": "b2cbc1ce-c849-4094-b2d9-5d349e8c25ba",
+              "creator_id": "cap_c3_t3_after_7",
+              "duration_ms": 23.8,
+              "endpoint": "/submit",
+              "guess": "human",
+              "label": "This writing looks like it was written by a person.",
+              "model_score": 0.1749,
+              "status": "decided",
+              "style_score": 0.3856,
+              "text_length": 133,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "food words",
+          "request": {
+            "text": "We made jalapeño poppers and crème brûlée for the potluck. The poppers vanished in ten minutes. The crème brûlée cracked, but people ate it anyway.",
+            "creator_id": "cap_c3_t3_after_8"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.7095,
+            "content_id": "649dd06a-b311-4dd0-9203-7e13e6e981d9",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.8494,
+            "style_score": 0.5695
+          },
+          "wall_ms": 31.9,
+          "log_entries": [
+            {
+              "combined_score": 0.7095,
+              "content_id": "649dd06a-b311-4dd0-9203-7e13e6e981d9",
+              "creator_id": "cap_c3_t3_after_8",
+              "duration_ms": 30.9,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.8494,
+              "status": "decided",
+              "style_score": 0.5695,
+              "text_length": 147,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "one Arabic word",
+          "request": {
+            "text": "My grandmother always ends a meal with something sweet. Last night she made baklava and called it her ‘حلويات’ for the week. We finished all of it before ten.",
+            "creator_id": "cap_c3_t3_after_9"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.3901,
+            "content_id": "f0313944-06df-488a-a295-39f6fb603195",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.321,
+            "style_score": 0.4592
+          },
+          "wall_ms": 31.7,
+          "log_entries": [
+            {
+              "combined_score": 0.3901,
+              "content_id": "f0313944-06df-488a-a295-39f6fb603195",
+              "creator_id": "cap_c3_t3_after_9",
+              "duration_ms": 30.5,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.321,
+              "status": "decided",
+              "style_score": 0.4592,
+              "text_length": 158,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "German and Japanese words",
+          "request": {
+            "text": "Our German teacher calls the end of the semester a time of Weltschmerz. My friend Haruki says it's more like karaoke season. I think they're both right.",
+            "creator_id": "cap_c3_t3_after_10"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.4007,
+            "content_id": "c22b9b63-69a4-48ef-9651-6153f09216f1",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.3987,
+            "style_score": 0.4026
+          },
+          "wall_ms": 35.2,
+          "log_entries": [
+            {
+              "combined_score": 0.4007,
+              "content_id": "c22b9b63-69a4-48ef-9651-6153f09216f1",
+              "creator_id": "cap_c3_t3_after_10",
+              "duration_ms": 34.1,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.3987,
+              "status": "decided",
+              "style_score": 0.4026,
+              "text_length": 152,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "passed": 10
+    },
+    "C4": {
+      "warmup": {
+        "name": "warm-up",
+        "request": {
+          "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+          "creator_id": "cap_c4_t3_after_warmup"
+        },
+        "status": 200,
+        "response": {
+          "confidence": 0.6591,
+          "content_id": "c0ece0b5-5b51-49c3-8692-5011cb593f77",
+          "guess": "unsure",
+          "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+          "model_score": 0.7519,
+          "style_score": 0.5662
+        },
+        "wall_ms": 24.6,
+        "log_entries": [
+          {
+            "combined_score": 0.6591,
+            "content_id": "c0ece0b5-5b51-49c3-8692-5011cb593f77",
+            "creator_id": "cap_c4_t3_after_warmup",
+            "duration_ms": 23.5,
+            "endpoint": "/submit",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.7519,
+            "status": "decided",
+            "style_score": 0.5662,
+            "text_length": 121,
+            "timestamp": "2026-11-28T04:27:14+00:00"
+          }
+        ]
+      },
+      "results": [
+        {
+          "name": "warm 1",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+            "creator_id": "cap_c4_t3_after_1"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.6591,
+            "content_id": "e2cc7a48-e745-45f5-ba98-55b5c59f205c",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.7519,
+            "style_score": 0.5662
+          },
+          "wall_ms": 24.3,
+          "log_entries": [
+            {
+              "combined_score": 0.6591,
+              "content_id": "e2cc7a48-e745-45f5-ba98-55b5c59f205c",
+              "creator_id": "cap_c4_t3_after_1",
+              "duration_ms": 23.2,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.7519,
+              "status": "decided",
+              "style_score": 0.5662,
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "duration_ms": 23.2,
+          "passed": true
+        },
+        {
+          "name": "warm 2",
+          "request": {
+            "text": "My brother taught me to drive in an empty church parking lot. He kept yelling brake even when I was going five miles an hour.",
+            "creator_id": "cap_c4_t3_after_2"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5739,
+            "content_id": "55264069-9aaa-489d-a298-da19e06179b0",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.5547,
+            "style_score": 0.5931
+          },
+          "wall_ms": 24.0,
+          "log_entries": [
+            {
+              "combined_score": 0.5739,
+              "content_id": "55264069-9aaa-489d-a298-da19e06179b0",
+              "creator_id": "cap_c4_t3_after_2",
+              "duration_ms": 23.0,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.5547,
+              "status": "decided",
+              "style_score": 0.5931,
+              "text_length": 125,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "duration_ms": 23.0,
+          "passed": true
+        },
+        {
+          "name": "warm 3",
+          "request": {
+            "text": "We got a puppy last week. Her name is Biscuit. She chews everything, shoes, cords, my homework, but she's the best thing this year.",
+            "creator_id": "cap_c4_t3_after_3"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.2989,
+            "content_id": "7793a05a-77ff-4a7b-8bca-4cf97d94a22b",
+            "guess": "human",
+            "label": "This writing looks like it was written by a person.",
+            "model_score": 0.54,
+            "style_score": 0.0578
+          },
+          "wall_ms": 28.8,
+          "log_entries": [
+            {
+              "combined_score": 0.2989,
+              "content_id": "7793a05a-77ff-4a7b-8bca-4cf97d94a22b",
+              "creator_id": "cap_c4_t3_after_3",
+              "duration_ms": 27.7,
+              "endpoint": "/submit",
+              "guess": "human",
+              "label": "This writing looks like it was written by a person.",
+              "model_score": 0.54,
+              "status": "decided",
+              "style_score": 0.0578,
+              "text_length": 131,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "duration_ms": 27.7,
+          "passed": true
+        },
+        {
+          "name": "warm 4",
+          "request": {
+            "text": "The library near my apartment closes at six, which is annoying, because that's exactly when I get off work most days.",
+            "creator_id": "cap_c4_t3_after_4"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.4759,
+            "content_id": "4a713d65-536f-4bb9-afa2-0dfaa1592d55",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.44,
+            "style_score": 0.5118
+          },
+          "wall_ms": 23.9,
+          "log_entries": [
+            {
+              "combined_score": 0.4759,
+              "content_id": "4a713d65-536f-4bb9-afa2-0dfaa1592d55",
+              "creator_id": "cap_c4_t3_after_4",
+              "duration_ms": 22.8,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.44,
+              "status": "decided",
+              "style_score": 0.5118,
+              "text_length": 117,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "duration_ms": 22.8,
+          "passed": true
+        },
+        {
+          "name": "warm 5",
+          "request": {
+            "text": "I tried baking bread for the first time on Sunday. It came out flat and dense, but my roommate ate half of it anyway.",
+            "creator_id": "cap_c4_t3_after_5"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5252,
+            "content_id": "d790e241-a494-4829-8c16-42bc1b8063e3",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.6069,
+            "style_score": 0.4435
+          },
+          "wall_ms": 24.4,
+          "log_entries": [
+            {
+              "combined_score": 0.5252,
+              "content_id": "d790e241-a494-4829-8c16-42bc1b8063e3",
+              "creator_id": "cap_c4_t3_after_5",
+              "duration_ms": 23.4,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.6069,
+              "status": "decided",
+              "style_score": 0.4435,
+              "text_length": 117,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "duration_ms": 23.4,
+          "passed": true
+        },
+        {
+          "name": "warm 6",
+          "request": {
+            "text": "Our team lost the final game by one point. Nobody said much on the bus home, and then someone started singing and we all joined in.",
+            "creator_id": "cap_c4_t3_after_6"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.4321,
+            "content_id": "c43f0934-55a9-4804-86a3-3374cbf04a42",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.4622,
+            "style_score": 0.402
+          },
+          "wall_ms": 24.1,
+          "log_entries": [
+            {
+              "combined_score": 0.4321,
+              "content_id": "c43f0934-55a9-4804-86a3-3374cbf04a42",
+              "creator_id": "cap_c4_t3_after_6",
+              "duration_ms": 23.1,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.4622,
+              "status": "decided",
+              "style_score": 0.402,
+              "text_length": 131,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "duration_ms": 23.1,
+          "passed": true
+        },
+        {
+          "name": "warm 7",
+          "request": {
+            "text": "My grandmother kept a garden behind her house, and every summer I helped her pick tomatoes until my hands smelled green.",
+            "creator_id": "cap_c4_t3_after_7"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5134,
+            "content_id": "797675d0-163b-4ff9-9665-daf7770405f6",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.3924,
+            "style_score": 0.6344
+          },
+          "wall_ms": 23.8,
+          "log_entries": [
+            {
+              "combined_score": 0.5134,
+              "content_id": "797675d0-163b-4ff9-9665-daf7770405f6",
+              "creator_id": "cap_c4_t3_after_7",
+              "duration_ms": 22.8,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.3924,
+              "status": "decided",
+              "style_score": 0.6344,
+              "text_length": 120,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "duration_ms": 22.8,
+          "passed": true
+        },
+        {
+          "name": "warm 8",
+          "request": {
+            "text": "The bus was late again this morning, so I walked the last mile and got to class just as the professor started taking attendance.",
+            "creator_id": "cap_c4_t3_after_8"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5421,
+            "content_id": "4f8fbd89-5111-48d1-b408-763672de9d59",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.4413,
+            "style_score": 0.6429
+          },
+          "wall_ms": 24.0,
+          "log_entries": [
+            {
+              "combined_score": 0.5421,
+              "content_id": "4f8fbd89-5111-48d1-b408-763672de9d59",
+              "creator_id": "cap_c4_t3_after_8",
+              "duration_ms": 22.9,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.4413,
+              "status": "decided",
+              "style_score": 0.6429,
+              "text_length": 128,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "duration_ms": 22.9,
+          "passed": true
+        },
+        {
+          "name": "warm 9",
+          "request": {
+            "text": "I finally cleaned out my closet and found three jackets I forgot I owned, plus a concert ticket from four years ago.",
+            "creator_id": "cap_c4_t3_after_9"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5214,
+            "content_id": "df2480df-51d3-43a5-8542-40b5ca268247",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.4053,
+            "style_score": 0.6375
+          },
+          "wall_ms": 23.4,
+          "log_entries": [
+            {
+              "combined_score": 0.5214,
+              "content_id": "df2480df-51d3-43a5-8542-40b5ca268247",
+              "creator_id": "cap_c4_t3_after_9",
+              "duration_ms": 22.4,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.4053,
+              "status": "decided",
+              "style_score": 0.6375,
+              "text_length": 116,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "duration_ms": 22.4,
+          "passed": true
+        },
+        {
+          "name": "warm 10",
+          "request": {
+            "text": "Last night the power went out for two hours, so we played cards by candlelight and honestly it was the best evening all week.",
+            "creator_id": "cap_c4_t3_after_10"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5563,
+            "content_id": "d125554d-08be-4181-b3f0-befc4581b579",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.5014,
+            "style_score": 0.6112
+          },
+          "wall_ms": 24.0,
+          "log_entries": [
+            {
+              "combined_score": 0.5563,
+              "content_id": "d125554d-08be-4181-b3f0-befc4581b579",
+              "creator_id": "cap_c4_t3_after_10",
+              "duration_ms": 22.9,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.5014,
+              "status": "decided",
+              "style_score": 0.6112,
+              "text_length": 125,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "duration_ms": 22.9,
+          "passed": true
+        }
+      ],
+      "passed": 10
+    },
+    "C5": {
+      "results": [
+        {
+          "name": "scorable 1",
+          "request": {
+            "text": "We met at a small café near the station. It was a naïve plan, but it worked. We stayed until the owner started stacking chairs.",
+            "creator_id": "cap_c5_t3_after_s1"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5674,
+            "content_id": "19e8b985-7895-49f7-9593-2cca15b102dc",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.5699,
+            "style_score": 0.5648
+          },
+          "wall_ms": 24.5,
+          "log_entries": [
+            {
+              "combined_score": 0.5674,
+              "content_id": "19e8b985-7895-49f7-9593-2cca15b102dc",
+              "creator_id": "cap_c5_t3_after_s1",
+              "duration_ms": 23.3,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.5699,
+              "status": "decided",
+              "style_score": 0.5648,
+              "text_length": 127,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "scorable 2",
+          "request": {
+            "text": "I updated my résumé for the third time this month. Every interview gives me a strange feeling of déjà vu. The questions never really change.",
+            "creator_id": "cap_c5_t3_after_s2"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5829,
+            "content_id": "c63f2c88-7901-4c1d-b2e3-8f882c9b02e1",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.7614,
+            "style_score": 0.4045
+          },
+          "wall_ms": 27.6,
+          "log_entries": [
+            {
+              "combined_score": 0.5829,
+              "content_id": "c63f2c88-7901-4c1d-b2e3-8f882c9b02e1",
+              "creator_id": "cap_c5_t3_after_s2",
+              "duration_ms": 26.5,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.7614,
+              "status": "decided",
+              "style_score": 0.4045,
+              "text_length": 140,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "scorable 3",
+          "request": {
+            "text": "My abuela always says mi casa es su casa when guests arrive. She means it, too. Nobody leaves her apartment without a plate of food.",
+            "creator_id": "cap_c5_t3_after_s3"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.2575,
+            "content_id": "721fe11c-c150-49ac-b185-8aa609142428",
+            "guess": "human",
+            "label": "This writing looks like it was written by a person.",
+            "model_score": 0.2337,
+            "style_score": 0.2812
+          },
+          "wall_ms": 27.8,
+          "log_entries": [
+            {
+              "combined_score": 0.2575,
+              "content_id": "721fe11c-c150-49ac-b185-8aa609142428",
+              "creator_id": "cap_c5_t3_after_s3",
+              "duration_ms": 26.8,
+              "endpoint": "/submit",
+              "guess": "human",
+              "label": "This writing looks like it was written by a person.",
+              "model_score": 0.2337,
+              "status": "decided",
+              "style_score": 0.2812,
+              "text_length": 132,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "scorable 4",
+          "request": {
+            "text": "My aunt has a real joie de vivre that I envy. She takes dance classes at sixty-two. Last week she signed up for pottery as well.",
+            "creator_id": "cap_c5_t3_after_s4"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.4904,
+            "content_id": "2a239842-3e0e-4203-9163-2b3a51472734",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.5085,
+            "style_score": 0.4723
+          },
+          "wall_ms": 28.7,
+          "log_entries": [
+            {
+              "combined_score": 0.4904,
+              "content_id": "2a239842-3e0e-4203-9163-2b3a51472734",
+              "creator_id": "cap_c5_t3_after_s4",
+              "duration_ms": 27.7,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.5085,
+              "status": "decided",
+              "style_score": 0.4723,
+              "text_length": 128,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "scorable 5",
+          "request": {
+            "text": "Zoë and Björn moved in next door in August. Søren, their son, is learning to ride a bike. He crashes into our hedge about twice a day.",
+            "creator_id": "cap_c5_t3_after_s5"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.4311,
+            "content_id": "2301bb51-b17b-475e-9961-bb4c4317db36",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.4063,
+            "style_score": 0.4559
+          },
+          "wall_ms": 28.0,
+          "log_entries": [
+            {
+              "combined_score": 0.4311,
+              "content_id": "2301bb51-b17b-475e-9961-bb4c4317db36",
+              "creator_id": "cap_c5_t3_after_s5",
+              "duration_ms": 27.0,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.4063,
+              "status": "decided",
+              "style_score": 0.4559,
+              "text_length": 134,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "scorable 6",
+          "request": {
+            "text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.",
+            "creator_id": "cap_c5_t3_after_s6"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.6591,
+            "content_id": "94b0babf-dfc5-4527-84d5-374010b53955",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.7519,
+            "style_score": 0.5662
+          },
+          "wall_ms": 24.3,
+          "log_entries": [
+            {
+              "combined_score": 0.6591,
+              "content_id": "94b0babf-dfc5-4527-84d5-374010b53955",
+              "creator_id": "cap_c5_t3_after_s6",
+              "duration_ms": 23.3,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.7519,
+              "status": "decided",
+              "style_score": 0.5662,
+              "text_length": 121,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "scorable 7",
+          "request": {
+            "text": "My brother taught me to drive in an empty church parking lot. He kept yelling brake even when I was going five miles an hour.",
+            "creator_id": "cap_c5_t3_after_s7"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5739,
+            "content_id": "97d6e872-6993-4c37-a169-aed94c817788",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.5547,
+            "style_score": 0.5931
+          },
+          "wall_ms": 24.0,
+          "log_entries": [
+            {
+              "combined_score": 0.5739,
+              "content_id": "97d6e872-6993-4c37-a169-aed94c817788",
+              "creator_id": "cap_c5_t3_after_s7",
+              "duration_ms": 23.0,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.5547,
+              "status": "decided",
+              "style_score": 0.5931,
+              "text_length": 125,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "scorable 8",
+          "request": {
+            "text": "We got a puppy last week. Her name is Biscuit. She chews everything, shoes, cords, my homework, but she's the best thing this year.",
+            "creator_id": "cap_c5_t3_after_s8"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.2989,
+            "content_id": "3b493ede-b1cc-4700-a184-17c00b2ac26a",
+            "guess": "human",
+            "label": "This writing looks like it was written by a person.",
+            "model_score": 0.54,
+            "style_score": 0.0578
+          },
+          "wall_ms": 28.5,
+          "log_entries": [
+            {
+              "combined_score": 0.2989,
+              "content_id": "3b493ede-b1cc-4700-a184-17c00b2ac26a",
+              "creator_id": "cap_c5_t3_after_s8",
+              "duration_ms": 27.3,
+              "endpoint": "/submit",
+              "guess": "human",
+              "label": "This writing looks like it was written by a person.",
+              "model_score": 0.54,
+              "status": "decided",
+              "style_score": 0.0578,
+              "text_length": 131,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "scorable 9",
+          "request": {
+            "text": "The library near my apartment closes at six, which is annoying, because that's exactly when I get off work most days.",
+            "creator_id": "cap_c5_t3_after_s9"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.4759,
+            "content_id": "c97b291b-6947-4f0f-b3fc-6dce935b6867",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.44,
+            "style_score": 0.5118
+          },
+          "wall_ms": 24.1,
+          "log_entries": [
+            {
+              "combined_score": 0.4759,
+              "content_id": "c97b291b-6947-4f0f-b3fc-6dce935b6867",
+              "creator_id": "cap_c5_t3_after_s9",
+              "duration_ms": 23.0,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.44,
+              "status": "decided",
+              "style_score": 0.5118,
+              "text_length": 117,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "scorable 10",
+          "request": {
+            "text": "I tried baking bread for the first time on Sunday. It came out flat and dense, but my roommate ate half of it anyway.",
+            "creator_id": "cap_c5_t3_after_s10"
+          },
+          "status": 200,
+          "response": {
+            "confidence": 0.5252,
+            "content_id": "53f6454d-9232-46f6-97d2-9be49a23a64b",
+            "guess": "unsure",
+            "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+            "model_score": 0.6069,
+            "style_score": 0.4435
+          },
+          "wall_ms": 24.3,
+          "log_entries": [
+            {
+              "combined_score": 0.5252,
+              "content_id": "53f6454d-9232-46f6-97d2-9be49a23a64b",
+              "creator_id": "cap_c5_t3_after_s10",
+              "duration_ms": 23.1,
+              "endpoint": "/submit",
+              "guess": "unsure",
+              "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+              "model_score": 0.6069,
+              "status": "decided",
+              "style_score": 0.4435,
+              "text_length": 117,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "missing text",
+          "request": {
+            "creator_id": "cap_c5_t3_after_r1"
+          },
+          "status": 400,
+          "response": {
+            "error": "missing_text",
+            "message": "Send the writing to check in the 'text' field."
+          },
+          "wall_ms": 0.9,
+          "log_entries": [
+            {
+              "creator_id": "cap_c5_t3_after_r1",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "missing_text",
+              "status": "rejected",
+              "text_length": 0,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "empty text",
+          "request": {
+            "creator_id": "cap_c5_t3_after_r2",
+            "text": ""
+          },
+          "status": 400,
+          "response": {
+            "error": "empty_text",
+            "message": "The 'text' field is empty."
+          },
+          "wall_ms": 0.9,
+          "log_entries": [
+            {
+              "creator_id": "cap_c5_t3_after_r2",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "empty_text",
+              "status": "rejected",
+              "text_length": 0,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "whitespace only",
+          "request": {
+            "creator_id": "cap_c5_t3_after_r3",
+            "text": "   \n\t  "
+          },
+          "status": 400,
+          "response": {
+            "error": "empty_text",
+            "message": "The 'text' field is empty."
+          },
+          "wall_ms": 0.9,
+          "log_entries": [
+            {
+              "creator_id": "cap_c5_t3_after_r3",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "empty_text",
+              "status": "rejected",
+              "text_length": 7,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "too short",
+          "request": {
+            "creator_id": "cap_c5_t3_after_r4",
+            "text": "hi"
+          },
+          "status": 400,
+          "response": {
+            "error": "text_too_short",
+            "message": "Send at least a few sentences."
+          },
+          "wall_ms": 1.0,
+          "log_entries": [
+            {
+              "creator_id": "cap_c5_t3_after_r4",
+              "duration_ms": 0.2,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "text_too_short",
+              "status": "rejected",
+              "text_length": 2,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "emoji only",
+          "request": {
+            "creator_id": "cap_c5_t3_after_r5",
+            "text": "🎉🎉🎉🔥🔥"
+          },
+          "status": 400,
+          "response": {
+            "error": "no_scorable_text",
+            "message": "We couldn't find any words to check in this text."
+          },
+          "wall_ms": 0.8,
+          "log_entries": [
+            {
+              "creator_id": "cap_c5_t3_after_r5",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "no_scorable_text",
+              "status": "rejected",
+              "text_length": 5,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "punctuation only",
+          "request": {
+            "creator_id": "cap_c5_t3_after_r6",
+            "text": "?!?!?! ... ---"
+          },
+          "status": 400,
+          "response": {
+            "error": "no_scorable_text",
+            "message": "We couldn't find any words to check in this text."
+          },
+          "wall_ms": 0.9,
+          "log_entries": [
+            {
+              "creator_id": "cap_c5_t3_after_r6",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "no_scorable_text",
+              "status": "rejected",
+              "text_length": 14,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "digits only",
+          "request": {
+            "creator_id": "cap_c5_t3_after_r7",
+            "text": "2026 11 28"
+          },
+          "status": 400,
+          "response": {
+            "error": "no_scorable_text",
+            "message": "We couldn't find any words to check in this text."
+          },
+          "wall_ms": 0.9,
+          "log_entries": [
+            {
+              "creator_id": "cap_c5_t3_after_r7",
+              "duration_ms": 0.2,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "no_scorable_text",
+              "status": "rejected",
+              "text_length": 10,
+              "timestamp": "2026-11-28T04:27:14+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Arabic",
+          "request": {
+            "creator_id": "cap_c5_t3_after_r8",
+            "text": "ذهبت إلى السوق صباح اليوم واشتريت الخبز."
+          },
+          "status": 400,
+          "response": {
+            "error": "unsupported_language",
+            "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."
+          },
+          "wall_ms": 0.9,
+          "log_entries": [
+            {
+              "creator_id": "cap_c5_t3_after_r8",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "unsupported_language",
+              "status": "rejected",
+              "text_length": 40,
+              "timestamp": "2026-11-28T04:27:15+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Chinese",
+          "request": {
+            "creator_id": "cap_c5_t3_after_r9",
+            "text": "今天早上我去了市场，买了面包和牛奶。"
+          },
+          "status": 400,
+          "response": {
+            "error": "unsupported_language",
+            "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."
+          },
+          "wall_ms": 0.8,
+          "log_entries": [
+            {
+              "creator_id": "cap_c5_t3_after_r9",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "unsupported_language",
+              "status": "rejected",
+              "text_length": 18,
+              "timestamp": "2026-11-28T04:27:15+00:00"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "name": "Russian",
+          "request": {
+            "creator_id": "cap_c5_t3_after_r10",
+            "text": "Сегодня утром я пошёл на рынок."
+          },
+          "status": 400,
+          "response": {
+            "error": "unsupported_language",
+            "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."
+          },
+          "wall_ms": 0.8,
+          "log_entries": [
+            {
+              "creator_id": "cap_c5_t3_after_r10",
+              "duration_ms": 0.1,
+              "endpoint": "/submit",
+              "event": "rejected",
+              "reason": "unsupported_language",
+              "status": "rejected",
+              "text_length": 31,
+              "timestamp": "2026-11-28T04:27:15+00:00"
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "passed": 20
+    }
+  },
+  "rate_limited_429s": 0,
+  "finished": "2026-11-27T23:27:15"
+}
