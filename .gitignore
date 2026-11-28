@@ -20,3 +20,6 @@ Thumbs.db
 # NOTE: logs/ and results/ are deliberately NOT ignored. Your audit log and
 # your attack runs are evidence, and they're part of what gets graded.
 # Commit them.
+
+# Unit 8 attack set: kept locally, not published
+attack_set/
