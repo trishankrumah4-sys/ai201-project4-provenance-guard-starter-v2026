@@ -54,16 +54,12 @@ AI_TEXTS = [
     "Teamwork is a fundamental component of success in any organization. When team members collaborate effectively, they can leverage diverse skills and perspectives to solve complex problems. Clear communication, mutual respect, and shared goals are key elements of a high-performing team. By fostering a collaborative culture, organizations can drive innovation and achieve their objectives.",
 ]
 
-# …and five casual, personal texts with varied sentences.
-# ⚠️ These were written by Claude Code imitating casual human writing, not by a
-# person. Swap in genuinely human-written text for a fair test of criterion 2.
-HUMAN_TEXTS = [
-    "My cat knocked a full glass of water onto my laptop this morning. Dead. Totally dead. I spent an hour with it upside down on a towel like that was going to do anything, then gave up and went to work with my notes scribbled on a receipt.",
-    "Went to my cousin's wedding on Saturday and the DJ played the Cha Cha Slide three separate times?? By the third round my aunt was the only one still committed. Respect, honestly. Cake was dry though.",
-    "I tried to make my grandma's soup from memory and it came out tasting like salty dishwater. Called her. She laughed for a solid minute before telling me I forgot the lemon, and also the chicken, apparently.",
-    "Missed the 7:40 bus by maybe four seconds. The driver definitely saw me waving. So I walked, got rained on, and showed up to my 8am soaked, and of course that was the one day the professor took attendance.",
-    "ok confession: I have watched the same three episodes of that baking show like eleven times this month. it's comfort food for my brain. don't judge. the guy who made the bread lion still lives in my head rent free",
-]
+# …and five clearly human texts. These are my own writing, read from my_writing/. The first C2 run used five
+# texts Claude Code wrote imitating casual human writing; I replaced them
+# because a "human" set written by an AI doesn't test what criterion 2 claims.
+HUMAN_FILES = ["01.txt", "07.txt", "08.txt", "09.txt", "10.txt"]
+HUMAN_TEXTS = [MY_TEXTS[MY_FILES.index(name)] for name in HUMAN_FILES]
+AI_SOURCES = [f"ai_{i}" for i in range(1, len(AI_TEXTS) + 1)]
 
 # Criterion 5: real-looking prose, long enough to need trimming.
 _PARAGRAPH = (
@@ -87,13 +83,16 @@ SCENARIOS = [
         # Target: avg combined (AI 5) − avg combined (human 5) ≥ 0.3, every trial.
         "texts": AI_TEXTS + HUMAN_TEXTS,
         "kinds": ["ai"] * len(AI_TEXTS) + ["human"] * len(HUMAN_TEXTS),
+        "sources": AI_SOURCES + HUMAN_FILES,
     },
     {
         "name": "c3_label_coverage",
         "criterion": 3,
-        # The C2 inputs plus my writing. Target: ≥ 2 inputs on each label.
-        "texts": AI_TEXTS + HUMAN_TEXTS + MY_TEXTS,
-        "sources": [f"ai_{i}" for i in range(1, 6)] + [f"human_{i}" for i in range(1, 6)] + MY_FILES,
+        # The C2 inputs plus my writing. The C2 human texts are already among
+        # my ten files, so this is the 5 AI texts + my 10 (15 inputs, no
+        # duplicates). Target: ≥ 2 inputs on each label.
+        "texts": AI_TEXTS + MY_TEXTS,
+        "sources": AI_SOURCES + MY_FILES,
     },
     {
         "name": "c4_appeal_path",
