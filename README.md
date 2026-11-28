@@ -792,3 +792,104 @@ Cost is seconds of compute per request, measured from `duration_ms` in the audit
 Most of the per-request cost is the one-off model load. After that, a short submission is cheap: well under a tenth of a second. Longer texts take longer to score, up to the 400-token limit the detector reads (`config.DETECTOR_MAX_TOKENS`).
 
 Decision: a missing creator_id now returns 400, because an anonymous submission can't be appealed or rate-limited fairly.
+
+**Run Log — Before**
+
+Three trials of the five capstone criteria (`criteria.md`, `## Capstone criteria`). Each trial ran `python capstone_eval.py --trial N --label before` (`capstone_eval.py::main`) against port 5001, with the service restarted before each one and nothing changed in between. The raw output (every request, its response and the log entries it produced) is in `results/capstone_1_before.json`, `capstone_2_before.json` and `capstone_3_before.json`. Each request is matched to its log entries by reading the log length just before it and the new entries just after. The C1 requests have no usable `creator_id`, so they share one rate-limit bucket per IP address and were paced 13 seconds apart. Every other request had its own `creator_id`. No request got a 429 in any trial.
+
+| Criterion | Target | Run 1 | Run 2 | Run 3 | Verdict |
+|---|---|---|---|---|---|
+| C1. Bad creator_id is rejected | 10 of 10: 400 invalid_creator_id and logged as a rejection, each trial | 10 of 10 | 10 of 10 | 10 of 10 |  |
+| C2. Unscorable text is never labeled AI | 10 of 10: 400 (no_scorable_text or unsupported_language), no label, each trial | 10 of 10 | 10 of 10 | 10 of 10 |  |
+| C3. Real English is not wrongly rejected | 10 of 10 scored (200 with a label), each trial | 10 of 10 | 10 of 10 | 10 of 10 |  |
+| C4. The extension doesn't slow the service down | 10 of 10 warm requests under 50 ms (duration_ms), each trial | 10 of 10 (slowest 28.0 ms, avg 23.8) | 10 of 10 (slowest 30.0 ms, avg 24.8) | 10 of 10 (slowest 27.3 ms, avg 24.3) |  |
+| C5. Every request leaves a record | 20 of 20 logged with duration_ms, text_length and a label or reason, each trial | 19 of 20 | 19 of 20 | 19 of 20 |  |
+
+The C5 miss is the same request in every trial: the one with **no `text` field**. It was logged as `missing_text` with `duration_ms`, but its `text_length` is `null`, because no text was received. `capstone_eval.py::has_record` counts `text_length` only when it's a number, so this entry fails the check. All 20 requests in every trial did leave exactly one log entry.
+
+**Real output from trial 1**, from `results/capstone_1_before.json`, written by `capstone_eval.py::main`. Log fields are shown without the label sentence, which is always the fixed text for its guess.
+
+C1: 10 invalid `creator_id`s, each with its response's error code and log entry (the log records `"unknown"`, never the bad value):
+
+```json
+{"case": "object", "status": 400, "error": "invalid_creator_id", "log": {"creator_id": "unknown", "event": "rejected", "reason": "invalid_creator_id", "endpoint": "/submit", "duration_ms": 0.3, "text_length": 121, "status": "rejected"}}
+{"case": "number", "status": 400, "error": "invalid_creator_id", "log": {"creator_id": "unknown", "event": "rejected", "reason": "invalid_creator_id", "endpoint": "/submit", "duration_ms": 0.4, "text_length": 121, "status": "rejected"}}
+{"case": "empty string", "status": 400, "error": "invalid_creator_id", "log": {"creator_id": "unknown", "event": "rejected", "reason": "invalid_creator_id", "endpoint": "/submit", "duration_ms": 0.3, "text_length": 121, "status": "rejected"}}
+{"case": "spaces only", "status": 400, "error": "invalid_creator_id", "log": {"creator_id": "unknown", "event": "rejected", "reason": "invalid_creator_id", "endpoint": "/submit", "duration_ms": 0.5, "text_length": 121, "status": "rejected"}}
+{"case": "101 characters", "status": 400, "error": "invalid_creator_id", "log": {"creator_id": "unknown", "event": "rejected", "reason": "invalid_creator_id", "endpoint": "/submit", "duration_ms": 0.4, "text_length": 121, "status": "rejected"}}
+{"case": "missing", "status": 400, "error": "invalid_creator_id", "log": {"creator_id": "unknown", "event": "rejected", "reason": "invalid_creator_id", "endpoint": "/submit", "duration_ms": 0.4, "text_length": 121, "status": "rejected"}}
+{"case": "list", "status": 400, "error": "invalid_creator_id", "log": {"creator_id": "unknown", "event": "rejected", "reason": "invalid_creator_id", "endpoint": "/submit", "duration_ms": 0.4, "text_length": 121, "status": "rejected"}}
+{"case": "null", "status": 400, "error": "invalid_creator_id", "log": {"creator_id": "unknown", "event": "rejected", "reason": "invalid_creator_id", "endpoint": "/submit", "duration_ms": 0.3, "text_length": 121, "status": "rejected"}}
+{"case": "true", "status": 400, "error": "invalid_creator_id", "log": {"creator_id": "unknown", "event": "rejected", "reason": "invalid_creator_id", "endpoint": "/submit", "duration_ms": 0.2, "text_length": 121, "status": "rejected"}}
+{"case": "nested object", "status": 400, "error": "invalid_creator_id", "log": {"creator_id": "unknown", "event": "rejected", "reason": "invalid_creator_id", "endpoint": "/submit", "duration_ms": 0.7, "text_length": 121, "status": "rejected"}}
+```
+
+C2: 10 unscorable texts. Each full response is a 400 with no `guess` or `label`:
+
+```json
+{"case": "emoji only", "status": 400, "response": {"error": "no_scorable_text", "message": "We couldn't find any words to check in this text."}}
+{"case": "punctuation only", "status": 400, "response": {"error": "no_scorable_text", "message": "We couldn't find any words to check in this text."}}
+{"case": "digits only", "status": 400, "response": {"error": "no_scorable_text", "message": "We couldn't find any words to check in this text."}}
+{"case": "Arabic", "status": 400, "response": {"error": "unsupported_language", "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."}}
+{"case": "Hebrew", "status": 400, "response": {"error": "unsupported_language", "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."}}
+{"case": "Chinese", "status": 400, "response": {"error": "unsupported_language", "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."}}
+{"case": "Russian", "status": 400, "response": {"error": "unsupported_language", "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."}}
+{"case": "Japanese", "status": 400, "response": {"error": "unsupported_language", "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."}}
+{"case": "Korean", "status": 400, "response": {"error": "unsupported_language", "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."}}
+{"case": "Hindi", "status": 400, "response": {"error": "unsupported_language", "message": "We can only check English text right now, so we haven't scored this. This is not a judgment about your writing."}}
+```
+
+C3: 10 English paragraphs with accents, foreign phrases or non-English names. All were scored:
+
+```json
+{"case": "accented words", "status": 200, "guess": "unsure", "confidence": 0.5674, "model_score": 0.5699, "style_score": 0.5648}
+{"case": "résumé and déjà vu", "status": 200, "guess": "unsure", "confidence": 0.5829, "model_score": 0.7614, "style_score": 0.4045}
+{"case": "Spanish phrase", "status": 200, "guess": "human", "confidence": 0.2575, "model_score": 0.2337, "style_score": 0.2812}
+{"case": "French phrase", "status": 200, "guess": "unsure", "confidence": 0.4904, "model_score": 0.5085, "style_score": 0.4723}
+{"case": "non-English names", "status": 200, "guess": "unsure", "confidence": 0.4311, "model_score": 0.4063, "style_score": 0.4559}
+{"case": "Vietnamese name", "status": 200, "guess": "unsure", "confidence": 0.414, "model_score": 0.5249, "style_score": 0.3031}
+{"case": "Irish and Spanish names", "status": 200, "guess": "human", "confidence": 0.2802, "model_score": 0.1749, "style_score": 0.3856}
+{"case": "food words", "status": 200, "guess": "unsure", "confidence": 0.7095, "model_score": 0.8494, "style_score": 0.5695}
+{"case": "one Arabic word", "status": 200, "guess": "unsure", "confidence": 0.3901, "model_score": 0.321, "style_score": 0.4592}
+{"case": "German and Japanese words", "status": 200, "guess": "unsure", "confidence": 0.4007, "model_score": 0.3987, "style_score": 0.4026}
+```
+
+C4: the 10 warm requests' log entries (the warm-up request before them isn't counted):
+
+```json
+{"creator_id": "cap_c4_t1_before_1", "guess": "unsure", "combined_score": 0.6591, "endpoint": "/submit", "duration_ms": 23.4, "text_length": 121, "status": "decided"}
+{"creator_id": "cap_c4_t1_before_2", "guess": "unsure", "combined_score": 0.5739, "endpoint": "/submit", "duration_ms": 24.0, "text_length": 125, "status": "decided"}
+{"creator_id": "cap_c4_t1_before_3", "guess": "human", "combined_score": 0.2989, "endpoint": "/submit", "duration_ms": 28.0, "text_length": 131, "status": "decided"}
+{"creator_id": "cap_c4_t1_before_4", "guess": "unsure", "combined_score": 0.4759, "endpoint": "/submit", "duration_ms": 23.0, "text_length": 117, "status": "decided"}
+{"creator_id": "cap_c4_t1_before_5", "guess": "unsure", "combined_score": 0.5252, "endpoint": "/submit", "duration_ms": 23.7, "text_length": 117, "status": "decided"}
+{"creator_id": "cap_c4_t1_before_6", "guess": "unsure", "combined_score": 0.4321, "endpoint": "/submit", "duration_ms": 24.1, "text_length": 131, "status": "decided"}
+{"creator_id": "cap_c4_t1_before_7", "guess": "unsure", "combined_score": 0.5134, "endpoint": "/submit", "duration_ms": 22.6, "text_length": 120, "status": "decided"}
+{"creator_id": "cap_c4_t1_before_8", "guess": "unsure", "combined_score": 0.5421, "endpoint": "/submit", "duration_ms": 22.8, "text_length": 128, "status": "decided"}
+{"creator_id": "cap_c4_t1_before_9", "guess": "unsure", "combined_score": 0.5214, "endpoint": "/submit", "duration_ms": 23.5, "text_length": 116, "status": "decided"}
+{"creator_id": "cap_c4_t1_before_10", "guess": "unsure", "combined_score": 0.5563, "endpoint": "/submit", "duration_ms": 23.1, "text_length": 125, "status": "decided"}
+```
+
+C5: 20 mixed requests and the one log entry each produced. The `missing text` entry, with `"text_length": null`, is the miss:
+
+```json
+{"case": "scorable 1", "status": 200, "log": {"creator_id": "cap_c5_t1_before_s1", "guess": "unsure", "combined_score": 0.5674, "endpoint": "/submit", "duration_ms": 23.0, "text_length": 127, "status": "decided"}}
+{"case": "scorable 2", "status": 200, "log": {"creator_id": "cap_c5_t1_before_s2", "guess": "unsure", "combined_score": 0.5829, "endpoint": "/submit", "duration_ms": 26.4, "text_length": 140, "status": "decided"}}
+{"case": "scorable 3", "status": 200, "log": {"creator_id": "cap_c5_t1_before_s3", "guess": "human", "combined_score": 0.2575, "endpoint": "/submit", "duration_ms": 26.6, "text_length": 132, "status": "decided"}}
+{"case": "scorable 4", "status": 200, "log": {"creator_id": "cap_c5_t1_before_s4", "guess": "unsure", "combined_score": 0.4904, "endpoint": "/submit", "duration_ms": 27.3, "text_length": 128, "status": "decided"}}
+{"case": "scorable 5", "status": 200, "log": {"creator_id": "cap_c5_t1_before_s5", "guess": "unsure", "combined_score": 0.4311, "endpoint": "/submit", "duration_ms": 28.1, "text_length": 134, "status": "decided"}}
+{"case": "scorable 6", "status": 200, "log": {"creator_id": "cap_c5_t1_before_s6", "guess": "unsure", "combined_score": 0.6591, "endpoint": "/submit", "duration_ms": 23.8, "text_length": 121, "status": "decided"}}
+{"case": "scorable 7", "status": 200, "log": {"creator_id": "cap_c5_t1_before_s7", "guess": "unsure", "combined_score": 0.5739, "endpoint": "/submit", "duration_ms": 23.0, "text_length": 125, "status": "decided"}}
+{"case": "scorable 8", "status": 200, "log": {"creator_id": "cap_c5_t1_before_s8", "guess": "human", "combined_score": 0.2989, "endpoint": "/submit", "duration_ms": 28.6, "text_length": 131, "status": "decided"}}
+{"case": "scorable 9", "status": 200, "log": {"creator_id": "cap_c5_t1_before_s9", "guess": "unsure", "combined_score": 0.4759, "endpoint": "/submit", "duration_ms": 23.2, "text_length": 117, "status": "decided"}}
+{"case": "scorable 10", "status": 200, "log": {"creator_id": "cap_c5_t1_before_s10", "guess": "unsure", "combined_score": 0.5252, "endpoint": "/submit", "duration_ms": 23.9, "text_length": 117, "status": "decided"}}
+{"case": "missing text", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r1", "event": "rejected", "reason": "missing_text", "endpoint": "/submit", "duration_ms": 0.1, "text_length": null, "status": "rejected"}}
+{"case": "empty text", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r2", "event": "rejected", "reason": "empty_text", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 0, "status": "rejected"}}
+{"case": "whitespace only", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r3", "event": "rejected", "reason": "empty_text", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 7, "status": "rejected"}}
+{"case": "too short", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r4", "event": "rejected", "reason": "text_too_short", "endpoint": "/submit", "duration_ms": 0.2, "text_length": 2, "status": "rejected"}}
+{"case": "emoji only", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r5", "event": "rejected", "reason": "no_scorable_text", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 5, "status": "rejected"}}
+{"case": "punctuation only", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r6", "event": "rejected", "reason": "no_scorable_text", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 14, "status": "rejected"}}
+{"case": "digits only", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r7", "event": "rejected", "reason": "no_scorable_text", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 10, "status": "rejected"}}
+{"case": "Arabic", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r8", "event": "rejected", "reason": "unsupported_language", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 40, "status": "rejected"}}
+{"case": "Chinese", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r9", "event": "rejected", "reason": "unsupported_language", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 18, "status": "rejected"}}
+{"case": "Russian", "status": 400, "log": {"creator_id": "cap_c5_t1_before_r10", "event": "rejected", "reason": "unsupported_language", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 31, "status": "rejected"}}
+```
