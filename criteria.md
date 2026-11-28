@@ -132,3 +132,30 @@ A writer with a long piece shouldn't be turned away just for its length, so long
      A number you missed stays where it is, gets diagnosed, and gets a fix
      attempted. That's where the points are.
      ───────────────────────────────────────────────────────────────────────── -->
+
+## Capstone criteria
+
+### C1. Bad creator_id is rejected
+Of 10 submissions with an invalid creator_id (an object, a number, an empty or spaces-only string, a string over 100 characters, or missing), all 10 return a 400 with error code invalid_creator_id and appear in logs/audit.jsonl as rejections, in each of three trials.
+
+**Why this target:** Validation is plain code with no model involved, so there's no reason for it to miss even once. In unit 8, one malformed creator_id (RQ06) got through and wrote an object into the audit log.
+
+### C2. Unscorable text is never labeled AI
+Of 10 submissions that are emoji-only, punctuation-only, digits-only, or mostly in a non-Latin script (Arabic, Hebrew, Chinese), all 10 return a 400 (no_scorable_text or unsupported_language) and none receive a label, in each of three trials.
+
+**Why this target:** In unit 8, emoji and right-to-left text were labeled high-confidence AI. Even one accusation of a writer in another language is the exact failure this layer exists to stop, so I allow zero.
+
+### C3. Real English is not wrongly rejected
+Of 10 English submissions containing accented words, a foreign phrase, or non-English names, all 10 are scored (status 200 with a label), in each of three trials.
+
+**Why this target:** This is the cost of my new layer. If it turns away real English writers to protect others, it has just moved the harm. A writer using "café" or a Spanish phrase should never be told we can't read their English.
+
+### C4. The extension doesn't slow the service down
+Of 10 warm /submit requests (not the first request after a restart), all 10 finish in under 50 ms by duration_ms in the log, in each of three trials.
+
+**Why this target:** My measured average was 24 ms, with the slowest at 28.6 ms. 50 ms is about twice that: room for normal variation, but tight enough to catch a real slowdown from the validation layer. Cold starts (~4.3 s, the model loading) are excluded because they are a one-time cost, not the extension's.
+
+### C5. Every request leaves a record
+Of 20 mixed requests (10 that should be scored and 10 that should be rejected), all 20 appear in logs/audit.jsonl with duration_ms, text_length, and either a label or a rejection reason, in each of three trials.
+
+**Why this target:** A rejection that leaves no trace looks like nothing happened, and in unit 8 I learned you can't diagnose what you didn't record. Logging is plain code, so I allow no misses.

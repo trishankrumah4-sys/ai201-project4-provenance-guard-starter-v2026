@@ -739,6 +739,10 @@ I'm extending Provenance Guard with shape B, hardening against failure. I'm addi
 - I'm not changing thresholds or weights, and I'm not adding timeout or model-failure handling.
 - I'm not hosting it (Path A). It loads a ~550 MB model, so it runs locally (Path B).
 
+**Criteria**
+
+My five capstone criteria are in criteria.md under ## Capstone criteria.
+
 **Instrumentation**
 
 Every `/submit` log entry now also records `endpoint`, `duration_ms` (from the request arriving, timed in `app.py::_start_timer`, to just before the response) and `text_length` (characters received). That covers decisions, validation rejections, `text_too_short` and 429s. The fields come from `app.py::request_meta`, which never reads the text into the log. Any unexpected exception goes through `app.py::unexpected_error`: the caller gets a JSON 500, and `audit.py::log_error` writes an entry with `event: "error"`, the exception type and `duration_ms`. It deliberately leaves out the exception message, which could quote the submitted text.
