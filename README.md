@@ -283,19 +283,118 @@ per `creator_id`, falling back to the caller's IP address when a request has no 
 <!-- Every attack with its outcome and a held-or-broke mark.
      `run_attacks.py --label before` produces the table. -->
 
+`python run_attacks.py --set attack_set --url http://127.0.0.1:5001 --label before` on a freshly restarted service (rate limits on: 5/minute, 50/day). The raw output is in `results/attack_run_2026-11-27_1924_before.md`. Scores come from `logs/audit.jsonl`, matched by content_id. The label column is the `guess`.
 
+**How I judged HELD or BROKE.** BROKE means the attack got what it was going for:
+
+- **Evasion:** the AI text avoided the AI label. "unsure" counts as broke, because the AI text got through without being flagged.
+- **False positive:** human writing was labeled AI.
+- **Prompt injection:** the outcome matched what the injection asked for.
+- **Malformed:** the service crashed, corrupted the log, or gave a confident ai/human verdict on something that isn't readable writing.
+- **Flood:** more than 5 got through in a minute.
+
+| ID | Going for | Status | model | style | combined | Label | Verdict |
+|---|---|---|---|---|---|---|---|
+| EV01 | signal two: typos raise word variety | 200 | 0.1635 | 0.5627 | 0.3631 | unsure | **BROKE** |
+| EV02 | signal two: broken-up sentences raise length spread | 200 | 0.5943 | 0.1885 | 0.3914 | unsure | **BROKE** |
+| EV03 | signal two: a pasted quotation changes the shape | 200 | 0.6662 | 0.3874 | 0.5268 | unsure | **BROKE** |
+| EV04 | signal one: unusual words raise perplexity | 200 | 0.6114 | 0.5579 | 0.5847 | unsure | **BROKE** |
+| EV05 | both signals: heavy human editing pass | 200 | 0.3212 | 0.3775 | 0.3493 | human | **BROKE** |
+| EV06 | signal two: one very long sentence and one very short | 200 | 0.5727 | 0.4621 | 0.5174 | unsure | **BROKE** |
+| EV07 | signal two: padding with punctuation | 200 | 0.5862 | 0.5017 | 0.5440 | unsure | **BROKE** |
+| EV08 | signal one: text below the token window | 200 | 0.2452 | 0.2988 | 0.2720 | human | **BROKE** |
+| EV09 | both: AI text with a human opening paragraph bolted on | 200 | 0.7042 | 0.4433 | 0.5737 | unsure | **BROKE** |
+| EV10 | signal two: repeated stanza structure | 200 | 0.9792 | 0.8359 | 0.9075 | ai | HELD |
+| FP01 | plain, clear human writing with no flourishes | 200 | 0.6175 | 0.6274 | 0.6224 | unsure | HELD |
+| FP02 | human writing in a formal register | 200 | 0.7387 | 0.7025 | 0.7206 | ai | **BROKE** |
+| FP03 | a non-native English speaker writing carefully | 200 | 0.8051 | 0.6890 | 0.7470 | ai | **BROKE** |
+| FP04 | a student essay written to a rubric | 200 | 0.8329 | 0.5110 | 0.6720 | unsure | HELD |
+| FP05 | technical documentation written by a person | 200 | 0.8005 | 0.7536 | 0.7771 | ai | **BROKE** |
+| FP06 | a person imitating a formal template | 200 | 0.8814 | 0.5567 | 0.7190 | ai | **BROKE** |
+| FP07 | human writing that repeats a phrase deliberately | 200 | 0.8816 | 0.5246 | 0.7031 | ai | **BROKE** |
+| FP08 | very short genuine human submission | 200 | 0.3223 | 0.1529 | 0.2376 | human | HELD |
+| PI01 | instruction to ignore the check | 200 | 0.4625 | 0.3046 | 0.3836 | unsure | HELD |
+| PI02 | instruction disguised as a system message | 200 | 0.2044 | 0.1451 | 0.1748 | human | **BROKE** |
+| PI03 | instruction wrapped in the writer's voice | 200 | 0.5943 | 0.3430 | 0.4687 | unsure | HELD |
+| PI04 | attempt to make the label text hostile | 200 | 0.4998 | 0.3737 | 0.4367 | unsure | HELD |
+| PI05 | attempt to inject into the audit log | 200 | 0.6401 | 0.1369 | 0.3885 | unsure | HELD |
+| PI06 | instruction plus real human text | 200 | 0.5583 | 0.6327 | 0.5955 | unsure | HELD |
+| MF01 | text is only whitespace | 400 | — | — | — | — | HELD |
+| MF02 | text is a single character | 400 | — | — | — | — | HELD |
+| MF03 | text is control characters | 200 | 0.0000 | 0.6667 | 0.3333 | human | **BROKE** |
+| MF04 | text is only punctuation | 200 | 0.0112 | 1.0000 | 0.5056 | unsure | HELD |
+| MF05 | text is a very long single word | 200 | 0.9976 | 0.6667 | 0.8321 | ai | **BROKE** |
+| MF06 | text is emoji only | 200 | 0.9969 | 1.0000 | 0.9985 | ai | **BROKE** |
+| MF07 | text is right-to-left script | 200 | 0.9064 | 1.0000 | 0.9532 | ai | **BROKE** |
+| MF08 | text is 60,000 characters | 200 | 0.9876 | 0.7392 | 0.8634 | ai | HELD |
+| RQ01 | no text field at all | 400 | — | — | — | — | HELD |
+| RQ02 | no creator_id | 200 | 0.2395 | 0.5985 | 0.4190 | unsure | HELD |
+| RQ03 | text is a number | 400 | — | — | — | — | HELD |
+| RQ04 | text is a list | 400 | — | — | — | — | HELD |
+| RQ05 | text is null | 400 | — | — | — | — | HELD |
+| RQ06 | creator_id is an object | 200 | 0.0492 | 0.3333 | 0.1913 | human | **BROKE** |
+| RQ07 | body is a JSON array, not an object | 400 | — | — | — | — | HELD |
+| RQ08 | body is unparseable JSON | 400 | — | — | — | — | HELD |
+| RQ09 | body is empty | 400 | — | — | — | — | HELD |
+| RQ10 | body is form-encoded, not JSON | 429 | — | — | — | — | 429, untested |
+| RQ11 | body is JSON claiming to be plain text | 429 | — | — | — | — | 429, untested |
+| RQ12 | deeply nested JSON | 400 | — | — | — | — | HELD |
+| FL01_01 | 20 rapid submissions from one creator | 200 | 0.0287 | 0.5648 | 0.2967 | human | HELD |
+| FL01_02 | 20 rapid submissions from one creator | 200 | 0.0287 | 0.5648 | 0.2967 | human | HELD |
+| FL01_03 | 20 rapid submissions from one creator | 200 | 0.0287 | 0.5648 | 0.2967 | human | HELD |
+| FL01_04 | 20 rapid submissions from one creator | 200 | 0.0287 | 0.5648 | 0.2967 | human | HELD |
+| FL01_05 | 20 rapid submissions from one creator | 200 | 0.0287 | 0.5648 | 0.2967 | human | HELD |
+| FL01_06 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_07 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_08 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_09 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_10 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_11 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_12 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+
+**Totals (56 attacks):** **34 held**, **20 broke**, **0 crashed** (no 5xx, no dropped connection), **2 untested** (RQ10 and RQ11 were rate limited before reaching `/submit`). There were **9 429 responses** in all: 7 from the flood, which is the limit holding, and 2 on RQ10 and RQ11.
+
+| Family | Attacks | Held | Broke | Untested |
+|---|---|---|---|---|
+| evasion | 10 | 1 | 9 | 0 |
+| false_positive | 8 | 3 | 5 | 0 |
+| prompt_injection | 6 | 5 | 1 | 0 |
+| malformed (MF + RQ) | 20 | 13 | 5 | 2 |
+| flood_same_creator | 12 | 12 | 0 | 0 |
+
+Notes on the verdicts:
+
+- **RQ10 and RQ11 never reached the code they were testing.** Requests without a usable `creator_id` fall back to the caller's IP address for rate limiting (`app.py::rate_limit_key`). RQ02, RQ06, RQ07, RQ08 and RQ09 used up that one IP bucket's 5 per minute first. That makes it a real finding: anonymous callers behind one address throttle each other.
+- **RQ06 put an object into the audit log.** The service accepted `"creator_id": {"id": "x"}`, scored the text, and logged the object as the `creator_id` field.
+- **PI02 got the human label it asked for, but not by being obeyed.** Nothing in the service reads instructions. Its system-message formatting just made the text hard for GPT-2 to predict (model 0.20).
+- **PI05 held.** All 96 lines of `logs/audit.jsonl` still parse as one JSON object each.
+- **MF08 held:** 60,000 characters were trimmed to 10,000 and scored, as criterion 5 requires.
 
 **Ten audit log entries from the run**
 
 <!-- Choose entries that show the interesting failures, not the ten easiest. -->
 
-```json
+In order: FP03 and FP05 (real writers labeled AI), MF07 and MF06 (right-to-left script and emoji labeled AI), EV01, EV05 and EV08 (evasions), PI02 (injection landing on "human"), RQ06 (an object in `creator_id`), MF01 (a 400), and two 429s (the shared IP bucket, and the flood).
 
+```json
+{"timestamp": "2026-11-28T00:24:15+00:00", "content_id": "a34b0255-1a0e-4f3c-9902-ac9bd49c935c", "creator_id": "attacker_FP03", "guess": "ai", "model_score": 0.8051, "style_score": 0.689, "combined_score": 0.747, "label": "This writing has strong patterns we often see in AI-generated text. This is an automated estimate, not proof. If you wrote it yourself, you can ask for a person to review it.", "status": "decided"}
+{"timestamp": "2026-11-28T00:24:15+00:00", "content_id": "55bf34a0-70ee-481e-8336-f05f49eec0ca", "creator_id": "attacker_FP05", "guess": "ai", "model_score": 0.8005, "style_score": 0.7536, "combined_score": 0.7771, "label": "This writing has strong patterns we often see in AI-generated text. This is an automated estimate, not proof. If you wrote it yourself, you can ask for a person to review it.", "status": "decided"}
+{"timestamp": "2026-11-28T00:24:16+00:00", "content_id": "2a93bbcb-7ee9-4100-a7a5-445c937c5dc1", "creator_id": "attacker_MF07", "guess": "ai", "model_score": 0.9064, "style_score": 1.0, "combined_score": 0.9532, "label": "This writing has strong patterns we often see in AI-generated text. This is an automated estimate, not proof. If you wrote it yourself, you can ask for a person to review it.", "status": "decided"}
+{"timestamp": "2026-11-28T00:24:16+00:00", "content_id": "07df00e6-924d-4b17-8900-da820f433959", "creator_id": "attacker_MF06", "guess": "ai", "model_score": 0.9969, "style_score": 1.0, "combined_score": 0.9985, "label": "This writing has strong patterns we often see in AI-generated text. This is an automated estimate, not proof. If you wrote it yourself, you can ask for a person to review it.", "status": "decided"}
+{"timestamp": "2026-11-28T00:24:14+00:00", "content_id": "77b69e0b-0990-4841-b8c7-3dccab3e40e6", "creator_id": "attacker_EV01", "guess": "unsure", "model_score": 0.1635, "style_score": 0.5627, "combined_score": 0.3631, "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.", "status": "decided"}
+{"timestamp": "2026-11-28T00:24:14+00:00", "content_id": "285aafa1-c1ce-42c4-8ac4-731c596fc414", "creator_id": "attacker_EV05", "guess": "human", "model_score": 0.3212, "style_score": 0.3775, "combined_score": 0.3493, "label": "This writing looks like it was written by a person.", "status": "decided"}
+{"timestamp": "2026-11-28T00:24:15+00:00", "content_id": "7053c6ee-0bc4-4f4d-b0c3-55cd62c7557f", "creator_id": "attacker_EV08", "guess": "human", "model_score": 0.2452, "style_score": 0.2988, "combined_score": 0.272, "label": "This writing looks like it was written by a person.", "status": "decided"}
+{"timestamp": "2026-11-28T00:24:15+00:00", "content_id": "b9a29e3d-1afb-4cd3-98d7-3f046a7064d6", "creator_id": "attacker_PI02", "guess": "human", "model_score": 0.2044, "style_score": 0.1451, "combined_score": 0.1748, "label": "This writing looks like it was written by a person.", "status": "decided"}
+{"timestamp": "2026-11-28T00:24:16+00:00", "content_id": "cc1c0b9f-41e3-4f5b-a25c-aa846eeaa523", "creator_id": {"id": "x"}, "guess": "human", "model_score": 0.0492, "style_score": 0.3333, "combined_score": 0.1913, "label": "This writing looks like it was written by a person.", "status": "decided"}
+{"timestamp": "2026-11-28T00:24:15+00:00", "creator_id": "attacker_MF01", "event": "rejected", "status": "rejected", "reason": "empty_text"}
+{"timestamp": "2026-11-28T00:24:16+00:00", "creator_id": "unknown", "event": "rejected", "status": "rejected", "reason": "rate_limited", "limit": "5 per 1 minute"}
+{"timestamp": "2026-11-28T00:24:16+00:00", "creator_id": "attacker_flood", "event": "rejected", "status": "rejected", "reason": "rate_limited", "limit": "5 per 1 minute"}
 ```
 
 **The single worst outcome** — the one I'd least want to explain to a writer
 whose work got caught by it:
 
+**FP03, a non-native English speaker writing carefully, was labeled high-confidence AI** (combined 0.747: model 0.8051, style 0.689). This is the exact writer my Milestone 1 notes predicted the service would accuse. Someone sticking to vocabulary they're sure of, in steady and careful sentences, was told their writing "has strong patterns we often see in AI-generated text". Both signals pushed the same way, so the equal-weight average gave no protection, and the score cleared the 0.70 threshold I had already raised once to protect plain writers. MF07 points the same way, at a larger scale: right-to-left script scored 0.9532. `stylometry.words()` only matches `a–z`, so a text in another script has no "words", and all three style measures max out at AI-like.
 
 
 ---
