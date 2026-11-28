@@ -110,11 +110,27 @@ def main():
     for scenario in scenarios.SCENARIOS:
         print(f"\n{scenario['name']}  (criterion {scenario.get('criterion') or '—'})")
 
+        sources = scenario.get("sources")
+
         trials = []
         for trial in range(1, args.trials + 1):
             results = []
+            if scenario.get("appeals"):
+                for i, text in enumerate(scenario["appeals"], 1):
+                    creator_id = f"eval_{scenario['name'][:12]}_{i}"
+                    preview = sources[i - 1] if sources else text[:70]
+                    results.append(appeal_case(requests, args, text, creator_id,
+                                               scenario.get("reasoning", "I wrote this myself."),
+                                               preview))
+                trials.append(results)
+                print(f"  trial {trial}: "
+                      f"{', '.join(str(r.get('appeal_response_status') or '—') for r in results)}")
+                continue
+
             for i, body in enumerate(bodies_for(scenario), 1):
-                preview = describe(body)
+                # A file name instead of the opening words, where the scenario
+                # names its sources — my own writing stays out of results/.
+                preview = sources[i - 1] if sources else describe(body)
                 try:
                     response = requests.post(f"{args.url}/submit", json=body,
                                              timeout=args.timeout)
@@ -126,6 +142,8 @@ def main():
                         "model_score": payload.get("model_score"),
                         "style_score": payload.get("style_score"),
                         "label": payload.get("label"),
+                        "error_code": payload.get("error"),
+                        "message": payload.get("message"),
                         "sent": preview,
                     })
                 except Exception as exc:  # noqa: BLE001
@@ -133,12 +151,55 @@ def main():
                                     "sent": preview})
 
             trials.append(results)
-            guesses = [r.get("guess") or "—" for r in results]
+            guesses = [r.get("guess") or str(r.get("status")) for r in results]
             print(f"  trial {trial}: {', '.join(guesses)}")
 
         rows.append({"scenario": scenario, "trials": trials})
 
     write_report(rows, args)
+
+
+def appeal_case(requests, args, text, creator_id, reasoning, preview):
+    """
+    One appeal-path check: submit, appeal the content_id that came back, then
+    look the content_id up in GET /log. Added for criterion 4 — the starter
+    could only send /submit, and an appeal needs a real content_id first.
+    """
+    out = {"sent": preview}
+    try:
+        response = requests.post(f"{args.url}/submit",
+                                 json={"text": text, "creator_id": creator_id},
+                                 timeout=args.timeout)
+        payload = response.json() if response.content else {}
+        out.update(submit_status=response.status_code,
+                   content_id=payload.get("content_id"),
+                   guess=payload.get("guess"),
+                   confidence=payload.get("confidence"))
+        if not out["content_id"]:
+            return out
+
+        response = requests.post(f"{args.url}/appeal",
+                                 json={"content_id": out["content_id"], "reasoning": reasoning},
+                                 timeout=args.timeout)
+        payload = response.json() if response.content else {}
+        out.update(appeal_status=response.status_code,
+                   appeal_response_status=payload.get("status"))
+
+        entries = requests.get(f"{args.url}/log", params={"limit": 200},
+                               timeout=args.timeout).json().get("entries", [])
+        mine = [e for e in entries if e.get("content_id") == out["content_id"]]
+        events = [e.get("event") or e.get("status") for e in mine]
+        decided = next((n for n, e in enumerate(mine) if e.get("status") == "decided"), None)
+        appealed = next((n for n, e in enumerate(mine)
+                         if e.get("event") == "appeal" and e.get("status") == "under_review"), None)
+        out.update(log_events=events,
+                   logged_decision=decided is not None,
+                   logged_appeal_under_review=appealed is not None,
+                   appeal_after_decision=(decided is not None and appealed is not None
+                                          and appealed > decided))
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = f"{type(exc).__name__}: {exc}"
+    return out
 
 
 def write_report(rows, args):

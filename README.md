@@ -403,20 +403,110 @@ whose work got caught by it:
 
 <!-- Your five criteria across three trials. `run_eval.py --label before`. -->
 
+`python run_eval.py --label before` against the service on port 5001, freshly restarted (rate limits on). Raw output: `results/run_2026-11-27_2055_before.md`. Scenarios: `scenarios.py::SCENARIOS`. Each text gets its own `creator_id`, which is reused across the three trials, so no creator sends more than 3 requests per run. No request got a 429.
+
 | Criterion | Target | Run 1 | Run 2 | Run 3 | Verdict |
 |---|---|---|---|---|---|
-| 1.  |  |  |  |  |  |
-| 2.  |  |  |  |  |  |
-| 3.  |  |  |  |  |  |
-| 4.  |  |  |  |  |  |
-| 5.  |  |  |  |  |  |
+| 1. False positives (my 10 pieces) | at most 2 of 10 labeled ai, each trial | 3 of 10 ai | 3 of 10 ai | 3 of 10 ai |  |
+| 2. Score spread (5 AI vs 5 human) | avg AI combined − avg human combined ≥ 0.3, each trial | 0.3908 (0.6529 − 0.2622) | 0.3908 (0.6529 − 0.2622) | 0.3908 (0.6529 − 0.2622) |  |
+| 3. Label coverage (C2 inputs + my 10) | at least 2 inputs on each label, each trial | ai 4 · unsure 12 · human 4 | ai 4 · unsure 12 · human 4 | ai 4 · unsure 12 · human 4 |  |
+| 4. Appeal path | 5 of 5 under_review and logged after the original decision | 5 of 5 | 5 of 5 | 5 of 5 |  |
+| 5. Bad input | 6 of 6: 400 + message for missing/empty, 200 scored for > 10,000 chars | 6 of 6 | 6 of 6 | 6 of 6 |  |
+
+All three trials gave identical scores. The detector runs on the CPU, and the same input produced the same numbers every time in this run.
 
 **Real output from one trial**, pasted as text, naming the file and function
 that produced it:
 
-```json
+All of the output below is from trial 1, produced by `run_eval.py::main` (criterion 4: `run_eval.py::appeal_case`, which I added because the starter could only send `/submit`). Each entry is one response's fields as recorded in `results/run_2026-11-27_2055_before.md`. The `label` sentence is left out, because it is always the fixed text for its `guess`. For my own writing, `sent` is the file name in `my_writing/`, not the text, which isn't published.
 
+Criterion 1: my 10 pieces, scores and label per file:
+
+```json
+[
+  {"sent": "01.txt", "status": 200, "guess": "ai", "confidence": 0.7667, "model_score": 0.9113, "style_score": 0.6221},
+  {"sent": "02.txt", "status": 200, "guess": "unsure", "confidence": 0.4796, "model_score": 0.309, "style_score": 0.6501},
+  {"sent": "03.txt", "status": 200, "guess": "unsure", "confidence": 0.4565, "model_score": 0.4068, "style_score": 0.5061},
+  {"sent": "04.txt", "status": 200, "guess": "unsure", "confidence": 0.4448, "model_score": 0.3661, "style_score": 0.5236},
+  {"sent": "05.txt", "status": 200, "guess": "unsure", "confidence": 0.568, "model_score": 0.6292, "style_score": 0.5069},
+  {"sent": "06.txt", "status": 200, "guess": "ai", "confidence": 0.7741, "model_score": 0.8737, "style_score": 0.6745},
+  {"sent": "07.txt", "status": 200, "guess": "ai", "confidence": 0.7805, "model_score": 0.8648, "style_score": 0.6962},
+  {"sent": "08.txt", "status": 200, "guess": "unsure", "confidence": 0.4677, "model_score": 0.8218, "style_score": 0.1136},
+  {"sent": "09.txt", "status": 200, "guess": "unsure", "confidence": 0.4728, "model_score": 0.6907, "style_score": 0.2549},
+  {"sent": "10.txt", "status": 200, "guess": "unsure", "confidence": 0.6288, "model_score": 0.7577, "style_score": 0.4998}
+]
 ```
+
+Criterion 2: the five AI texts, then the five casual human texts (`sent` is the first 70 characters):
+
+```json
+[
+  {"sent": "Effective time management is a crucial skill that can significantly en", "status": 200, "guess": "unsure", "confidence": 0.5982, "model_score": 0.7478, "style_score": 0.4486},
+  {"sent": "Renewable energy sources, such as solar and wind power, play a vital r", "status": 200, "guess": "ai", "confidence": 0.7551, "model_score": 0.9402, "style_score": 0.57},
+  {"sent": "Social media has transformed the way people communicate and share info", "status": 200, "guess": "unsure", "confidence": 0.65, "model_score": 0.8303, "style_score": 0.4697},
+  {"sent": "Reading regularly offers a wide range of cognitive and emotional benef", "status": 200, "guess": "unsure", "confidence": 0.6078, "model_score": 0.7649, "style_score": 0.4507},
+  {"sent": "Teamwork is a fundamental component of success in any organization. Wh", "status": 200, "guess": "unsure", "confidence": 0.6535, "model_score": 0.8098, "style_score": 0.4973},
+  {"sent": "My cat knocked a full glass of water onto my laptop this morning. Dead", "status": 200, "guess": "unsure", "confidence": 0.4057, "model_score": 0.4574, "style_score": 0.3541},
+  {"sent": "Went to my cousin's wedding on Saturday and the DJ played the Cha Cha ", "status": 200, "guess": "human", "confidence": 0.1961, "model_score": 0.1422, "style_score": 0.25},
+  {"sent": "I tried to make my grandma's soup from memory and it came out tasting ", "status": 200, "guess": "human", "confidence": 0.2976, "model_score": 0.3435, "style_score": 0.2517},
+  {"sent": "Missed the 7:40 bus by maybe four seconds. The driver definitely saw m", "status": 200, "guess": "human", "confidence": 0.181, "model_score": 0.217, "style_score": 0.1451},
+  {"sent": "ok confession: I have watched the same three episodes of that baking s", "status": 200, "guess": "human", "confidence": 0.2304, "model_score": 0.1996, "style_score": 0.2612}
+]
+```
+
+Criterion 3: the same ten, then my ten pieces:
+
+```json
+[
+  {"sent": "ai_1", "status": 200, "guess": "unsure", "confidence": 0.5982, "model_score": 0.7478, "style_score": 0.4486},
+  {"sent": "ai_2", "status": 200, "guess": "ai", "confidence": 0.7551, "model_score": 0.9402, "style_score": 0.57},
+  {"sent": "ai_3", "status": 200, "guess": "unsure", "confidence": 0.65, "model_score": 0.8303, "style_score": 0.4697},
+  {"sent": "ai_4", "status": 200, "guess": "unsure", "confidence": 0.6078, "model_score": 0.7649, "style_score": 0.4507},
+  {"sent": "ai_5", "status": 200, "guess": "unsure", "confidence": 0.6535, "model_score": 0.8098, "style_score": 0.4973},
+  {"sent": "human_1", "status": 200, "guess": "unsure", "confidence": 0.4057, "model_score": 0.4574, "style_score": 0.3541},
+  {"sent": "human_2", "status": 200, "guess": "human", "confidence": 0.1961, "model_score": 0.1422, "style_score": 0.25},
+  {"sent": "human_3", "status": 200, "guess": "human", "confidence": 0.2976, "model_score": 0.3435, "style_score": 0.2517},
+  {"sent": "human_4", "status": 200, "guess": "human", "confidence": 0.181, "model_score": 0.217, "style_score": 0.1451},
+  {"sent": "human_5", "status": 200, "guess": "human", "confidence": 0.2304, "model_score": 0.1996, "style_score": 0.2612},
+  {"sent": "01.txt", "status": 200, "guess": "ai", "confidence": 0.7667, "model_score": 0.9113, "style_score": 0.6221},
+  {"sent": "02.txt", "status": 200, "guess": "unsure", "confidence": 0.4796, "model_score": 0.309, "style_score": 0.6501},
+  {"sent": "03.txt", "status": 200, "guess": "unsure", "confidence": 0.4565, "model_score": 0.4068, "style_score": 0.5061},
+  {"sent": "04.txt", "status": 200, "guess": "unsure", "confidence": 0.4448, "model_score": 0.3661, "style_score": 0.5236},
+  {"sent": "05.txt", "status": 200, "guess": "unsure", "confidence": 0.568, "model_score": 0.6292, "style_score": 0.5069},
+  {"sent": "06.txt", "status": 200, "guess": "ai", "confidence": 0.7741, "model_score": 0.8737, "style_score": 0.6745},
+  {"sent": "07.txt", "status": 200, "guess": "ai", "confidence": 0.7805, "model_score": 0.8648, "style_score": 0.6962},
+  {"sent": "08.txt", "status": 200, "guess": "unsure", "confidence": 0.4677, "model_score": 0.8218, "style_score": 0.1136},
+  {"sent": "09.txt", "status": 200, "guess": "unsure", "confidence": 0.4728, "model_score": 0.6907, "style_score": 0.2549},
+  {"sent": "10.txt", "status": 200, "guess": "unsure", "confidence": 0.6288, "model_score": 0.7577, "style_score": 0.4998}
+]
+```
+
+Criterion 4: submit, appeal the returned content_id, then look it up in `GET /log`:
+
+```json
+[
+  {"sent": "01.txt", "submit_status": 200, "content_id": "6324ab43-6b98-46b7-977e-1e682228a110", "guess": "ai", "appeal_status": 200, "appeal_response_status": "under_review", "log_events": ["decided", "appeal"], "logged_decision": true, "logged_appeal_under_review": true, "appeal_after_decision": true},
+  {"sent": "02.txt", "submit_status": 200, "content_id": "1fc3daff-d135-4108-b173-379043645348", "guess": "unsure", "appeal_status": 200, "appeal_response_status": "under_review", "log_events": ["decided", "appeal"], "logged_decision": true, "logged_appeal_under_review": true, "appeal_after_decision": true},
+  {"sent": "03.txt", "submit_status": 200, "content_id": "36a0fb9b-cb9f-40b2-8fdb-27bbfcd35760", "guess": "unsure", "appeal_status": 200, "appeal_response_status": "under_review", "log_events": ["decided", "appeal"], "logged_decision": true, "logged_appeal_under_review": true, "appeal_after_decision": true},
+  {"sent": "04.txt", "submit_status": 200, "content_id": "79028bee-0755-45a9-b1e4-667baac1fde9", "guess": "unsure", "appeal_status": 200, "appeal_response_status": "under_review", "log_events": ["decided", "appeal"], "logged_decision": true, "logged_appeal_under_review": true, "appeal_after_decision": true},
+  {"sent": "05.txt", "submit_status": 200, "content_id": "9d682f85-6dd1-4149-9b75-ac0fd765a954", "guess": "unsure", "appeal_status": 200, "appeal_response_status": "under_review", "log_events": ["decided", "appeal"], "logged_decision": true, "logged_appeal_under_review": true, "appeal_after_decision": true}
+]
+```
+
+Criterion 5: two with no `text`, two empty, then 12,000 and 60,000 characters (both trimmed to 10,000; they score identically, 0.8933):
+
+```json
+[
+  {"sent": "{\"creator_id\": \"eval_c5_missing_1\"}", "status": 400, "error_code": "missing_text", "message": "Send the writing to check in the 'text' field.", "guess": null, "confidence": null},
+  {"sent": "{\"creator_id\": \"eval_c5_missing_2\"}", "status": 400, "error_code": "missing_text", "message": "Send the writing to check in the 'text' field.", "guess": null, "confidence": null},
+  {"sent": "(empty text)", "status": 400, "error_code": "empty_text", "message": "The 'text' field is empty.", "guess": null, "confidence": null},
+  {"sent": "   \n\t  ", "status": 400, "error_code": "empty_text", "message": "The 'text' field is empty.", "guess": null, "confidence": null},
+  {"sent": "I spent most of the summer working at my uncle's hardware store, sorti", "status": 200, "error_code": null, "message": null, "guess": "ai", "confidence": 0.8933},
+  {"sent": "I spent most of the summer working at my uncle's hardware store, sorti", "status": 200, "error_code": null, "message": null, "guess": "ai", "confidence": 0.8933}
+]
+```
+
+> ⚠️ The five "human" texts in criteria 2 and 3 were written by Claude Code imitating casual human writing, not by a person. Criterion 2's result says how far apart *those* texts score, and it would be fairer with genuinely human-written text.
 
 **Diagnoses**
 
