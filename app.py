@@ -190,6 +190,13 @@ def validate_submission(payload):
     # Long writing is trimmed, not turned away (criterion 5).
     text = text[:MAX_TEXT_CHARS]
 
+    # Letters in any script. Emoji, punctuation or digits alone give the
+    # signals nothing to read, and in unit 8 emoji-only text (MF06) scored 0.9985.
+    letters = [ch for ch in text if ch.isalpha()]
+    if not letters:
+        return reject("no_scorable_text",
+                      "We couldn't find any words to check in this text.", creator_id)
+
     return {"text": text, "creator_id": creator_id}, None
 
 
