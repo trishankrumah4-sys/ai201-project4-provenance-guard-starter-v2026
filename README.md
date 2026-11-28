@@ -238,7 +238,7 @@ The two entries in `logs/audit.jsonl` for that `content_id`, from
 
 ## Rate Limiting
 
-**My limits:** ___ per minute, ___ per day
+**My limits:** 5 per minute, 50 per day (`RATE_LIMIT_PER_MINUTE` and `RATE_LIMIT_PER_DAY` in `config.py`, applied to `POST /submit`)
 
 **Why those numbers and not others:**
 <!-- Think about two people: a real writer submitting their own work a few
@@ -246,16 +246,34 @@ The two entries in `logs/audit.jsonl` for that `content_id`, from
      thresholds. Your numbers have to be liveable for the first and hostile to
      the second. -->
 
+5 per minute is more than a writer revising one piece needs, but it stops a script from firing off variations to map my thresholds. 50 per day covers a heavy day of real writing while capping how much anyone can probe the system.
+
 **What a caller counts as:** <!-- per address, or per creator_id? They fail
 differently — one script can look like a thousand callers, and one household
 can look like one. -->
+per `creator_id`, falling back to the caller's IP address when a request has no usable `creator_id` (`app.py::rate_limit_key`).
 
 **The run of status codes when I pushed past it:**
 
 <!-- python run_attacks.py --flood 15 -->
 
+`python run_attacks.py --flood 15 --url http://127.0.0.1:5001` (15 submissions as `flood_tester`; full output in `results/flood_2026-11-27_1914.md`):
+
+```
+200 200 200 200 200 429 429 429 429 429 429 429 429 429 429
 ```
 
+10 of 15 were rate limited, and each 429 is in `logs/audit.jsonl` as a rejection entry:
+
+```json
+{
+  "creator_id": "flood_tester",
+  "event": "rejected",
+  "limit": "5 per 1 minute",
+  "reason": "rate_limited",
+  "status": "rejected",
+  "timestamp": "2026-11-28T00:14:11+00:00"
+}
 ```
 
 ---
