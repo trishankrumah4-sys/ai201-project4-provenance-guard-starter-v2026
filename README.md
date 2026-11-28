@@ -409,11 +409,17 @@ whose work got caught by it:
 
 | Criterion | Target | Run 1 | Run 2 | Run 3 | Verdict |
 |---|---|---|---|---|---|
-| 1. False positives (my 10 pieces) | at most 2 of 10 labeled ai, each trial | 3 of 10 ai | 3 of 10 ai | 3 of 10 ai |  |
-| 2. Score spread (5 AI vs 5 of my pieces) | avg AI combined − avg human combined ≥ 0.3, each trial | 0.0296 (0.6529 − 0.6233) | 0.0296 (0.6529 − 0.6233) | 0.0296 (0.6529 − 0.6233) |  |
-| 3. Label coverage (5 AI + my 10) | at least 2 inputs on each label, each trial | ai 4 · unsure 11 · human 0 | ai 4 · unsure 11 · human 0 | ai 4 · unsure 11 · human 0 |  |
-| 4. Appeal path | 5 of 5 under_review and logged after the original decision | 5 of 5 | 5 of 5 | 5 of 5 |  |
-| 5. Bad input | 6 of 6: 400 + message for missing/empty, 200 scored for > 10,000 chars | 6 of 6 | 6 of 6 | 6 of 6 |  |
+| 1. False positives (my 10 pieces) | at most 2 of 10 labeled ai, each trial | 3 of 10 ai | 3 of 10 ai | 3 of 10 ai | **MISSED** |
+| 2. Score spread (5 AI vs 5 of my pieces) | avg AI combined − avg human combined ≥ 0.3, each trial | 0.0296 (0.6529 − 0.6233) | 0.0296 (0.6529 − 0.6233) | 0.0296 (0.6529 − 0.6233) | **MISSED** |
+| 3. Label coverage (5 AI + my 10) | at least 2 inputs on each label, each trial | ai 4 · unsure 11 · human 0 | ai 4 · unsure 11 · human 0 | ai 4 · unsure 11 · human 0 | **MISSED** |
+| 4. Appeal path | 5 of 5 under_review and logged after the original decision | 5 of 5 | 5 of 5 | 5 of 5 | **MET** |
+| 5. Bad input | 6 of 6: 400 + message for missing/empty, 200 scored for > 10,000 chars | 6 of 6 | 6 of 6 | 6 of 6 | **MET** |
+
+1. False positives: MISSED. 3 of my 10 pieces were labeled AI in every trial; my limit was 2.
+2. Score spread: MISSED. The gap was 0.03 in every trial; my target was 0.3. My real writing scored almost the same as AI text.
+3. Label coverage: MISSED. None of the 15 inputs got the human label in any trial; my target was at least 2 on each label.
+4. Appeal path: MET. All 5 appeals changed to under_review and were logged, in all three trials.
+5. Bad input: MET. All 6 bad inputs were handled correctly, in all three trials.
 
 All three trials gave identical scores. The detector runs on the CPU, and the same input produced the same numbers every time in this run.
 
