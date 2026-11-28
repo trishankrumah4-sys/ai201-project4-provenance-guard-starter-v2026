@@ -719,3 +719,22 @@ I'd keep the higher threshold: fewer wrong accusations, more AI text getting thr
 ---
 
 📖 **How to run this project: [RUNNING.md](RUNNING.md)**
+
+---
+
+## Capstone
+
+**System and path**
+
+Provenance Guard, extended. Path B — local with logs (it loads a ~550 MB model, which is over the 512 MB free hosting limit).
+
+**The Shape**
+
+I'm extending Provenance Guard with shape B, hardening against failure. I'm adding one input-validation layer in app.py that checks every submission before either signal scores it. It rejects a creator_id that isn't a non-empty string (unit 8's RQ06 logged an object), and it rejects text the system can't judge fairly: text with no letters (emoji or punctuation only), and text mostly in a non-Latin script. Each gets a clear 400 explaining why, instead of being labeled AI. In unit 8, emoji (MF06) and right-to-left text (MF07) were labeled high-confidence AI because stylometry.words() only reads a–z. Telling a writer "we can't check this language" is honest; accusing them is not.
+
+**Out of Scope**
+
+- I'm not fixing signal one's bias against plain, predictable writing. That needs a different model, not a validation layer.
+- I'm not rewriting stylometry.words() to score other languages. Rejecting unsupported text is one change; making it score correctly is a second project.
+- I'm not changing thresholds or weights, and I'm not adding timeout or model-failure handling.
+- I'm not hosting it (Path A). It loads a ~550 MB model, so it runs locally (Path B).
