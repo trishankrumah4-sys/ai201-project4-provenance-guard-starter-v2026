@@ -237,24 +237,26 @@ def submit():
 
     style_score = stylometry.style_signal(text)
     combined = scoring.combine_signals(model_score, style_score)
+    guess, label = scoring.score_to_label(combined)
 
     content_id = str(uuid.uuid4())
 
     audit.log_decision(
         content_id=content_id,
         creator_id=creator_id,
-        guess="pending",
+        guess=guess,
         model_score=model_score,
         style_score=style_score,
         combined_score=combined,
+        label=label,
         status="decided",
     )
 
     return jsonify({
         "content_id": content_id,
-        "guess": "pending",      # Milestone 5
+        "guess": guess,
         "confidence": combined,
-        "label": "pending",      # Milestone 5
+        "label": label,
         "model_score": model_score,
         "style_score": style_score,
     })
@@ -280,14 +282,43 @@ def appeal():
     to the person on the other end. It's the only thing standing between a
     wrong accusation and nothing at all.
     """
-    payload = request.get_json(silent=True) or {}
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        payload = {}
 
-    # TODO: delete this and build the route.
+    content_id = payload.get("content_id")
+    reasoning = payload.get("reasoning")
+
+    if not isinstance(content_id, str) or not content_id.strip():
+        return jsonify({
+            "error": "missing_content_id",
+            "message": "Send the content_id from your submission.",
+        }), 400
+    if not isinstance(reasoning, str) or not reasoning.strip():
+        return jsonify({
+            "error": "missing_reasoning",
+            "message": "Tell us briefly why you think the decision is wrong.",
+        }), 400
+
+    content_id = content_id.strip()
+    entries = audit.entries_for(content_id)
+    if not entries:
+        return jsonify({
+            "error": "unknown_content_id",
+            "message": "No submission found with that content_id.",
+        }), 404
+
+    # The writer is whoever made the original submission, not whatever the
+    # appeal request claims.
+    creator_id = entries[0].get("creator_id", "unknown")
+    audit.log_appeal(content_id=content_id, creator_id=creator_id,
+                     reasoning=reasoning.strip())
+
     return jsonify({
-        "error": "not_implemented",
-        "message": "POST /appeal isn't built yet — see the TODO in app.py.",
-        "you_sent": payload,
-    }), 501
+        "content_id": content_id,
+        "status": "under_review",
+        "message": "Thanks — a person will review this decision.",
+    })
 
 
 # ── Already works ─────────────────────────────────────────────────────────────

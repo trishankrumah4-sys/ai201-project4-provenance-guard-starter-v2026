@@ -95,12 +95,25 @@ def score_to_label(score: float) -> tuple[str, str]:
     think if they got it on their own work. That question is the whole
     milestone.
     """
-    # TODO: replace this — thresholds are in config.py
+    # Thresholds are in config.py.
     if score >= config.AI_THRESHOLD:
-        return "ai", "PLACEHOLDER — write the high-confidence AI label."
+        return "ai", AI_LABEL
     if score <= config.HUMAN_THRESHOLD:
-        return "human", "PLACEHOLDER — write the high-confidence human label."
-    return "unsure", "PLACEHOLDER — write the unsure label."
+        return "human", HUMAN_LABEL
+    return "unsure", UNSURE_LABEL
+
+
+AI_LABEL = (
+    "This writing has strong patterns we often see in AI-generated text. "
+    "This is an automated estimate, not proof. If you wrote it yourself, "
+    "you can ask for a person to review it."
+)
+UNSURE_LABEL = (
+    "We couldn't tell whether this was written by a person or with an AI tool. "
+    "A lot of people's own writing lands here, and it isn't a finding against "
+    "you. You can ask for a person to review it if you'd like."
+)
+HUMAN_LABEL = "This writing looks like it was written by a person."
 
 
 def label_ranges() -> list[tuple[str, str]]:

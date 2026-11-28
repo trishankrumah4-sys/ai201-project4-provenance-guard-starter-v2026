@@ -81,7 +81,7 @@ Combining rule: scoring.py::combine_signals
 
 **A case where my two signals split, and what my rule does with it:**
 
-On my clearly-AI calibration text (a generic "Artificial intelligence has the potential to transform many aspects of modern society…" paragraph), the model signal scored **0.8954** but the style signal only **0.5687**, a gap of 0.33. The sentences are all of similar length, which reads as AI-like, but the vocabulary is varied and the punctuation density is normal, which pulls the style score toward the middle. The equal-weight average gives **0.7320**, still above the 0.65 AI threshold, so the style signal's doubt lowers the score without changing the outcome.
+On my clearly-AI calibration text (a generic "Artificial intelligence has the potential to transform many aspects of modern society…" paragraph), the model signal scored **0.8954** but the style signal only **0.5687**, a gap of 0.33. The sentences are all of similar length, which reads as AI-like, but the vocabulary is varied and the punctuation density is normal, which pulls the style score toward the middle. The equal-weight average gives **0.7320**, still above the 0.70 AI threshold, so the style signal's doubt lowers the score without changing the outcome.
 
 | Calibration input | model_score | style_score | Average |
 |---|---|---|---|
@@ -90,7 +90,9 @@ On my clearly-AI calibration text (a generic "Artificial intelligence has the po
 | Plain conventional human (short, simple sentences) | 0.7728 | 0.5857 | 0.6793 |
 | Lightly edited AI | 0.7729 | 0.4816 | 0.6272 |
 
-The plain human text scores **0.6793**, above the 0.65 AI threshold, which makes it a false positive. Both signals push it up together, so averaging them doesn't help in this case.
+The plain human text scores **0.6793**. Both signals push it up together, so averaging them doesn't help in this case.
+
+**Threshold change (Milestone 5):** I raised `AI_THRESHOLD` in `config.py` from 0.65 to 0.70, because the plain human calibration text scored 0.6793 and would otherwise be a false positive. It now lands in "unsure". `HUMAN_THRESHOLD` stays at 0.35.
 
 
 ---
@@ -104,9 +106,11 @@ The plain human text scores **0.6793**, above the 0.65 AI threshold, which makes
 
 | Label | Score range | The exact text a reader sees |
 |---|---|---|
-| high-confidence human |  |  |
-| unsure |  |  |
-| high-confidence AI |  |  |
+| high-confidence human | 0.00 – 0.35 | This writing looks like it was written by a person. |
+| unsure | 0.35 – 0.70 | We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like. |
+| high-confidence AI | 0.70 – 1.00 | This writing has strong patterns we often see in AI-generated text. This is an automated estimate, not proof. If you wrote it yourself, you can ask for a person to review it. |
+
+Ranges from `scoring.label_ranges()`. In `scoring.py::score_to_label`, a score of exactly 0.35 is "human" and exactly 0.70 is "AI".
 
 **Why I worded the "unsure" one this way:**
 <!-- It's the hardest of the three. It has to admit uncertainty without
@@ -168,24 +172,49 @@ Its entry in `logs/audit.jsonl`:
 
 **An appeal**
 
+Appealing the plain human calibration text, which was labelled "unsure"
+(combined score 0.6793):
+
 ```bash
-$ curl -X POST http://127.0.0.1:5000/appeal \
+$ curl -X POST http://127.0.0.1:5001/appeal \
   -H "Content-Type: application/json" \
-  -d '{"content_id": "...", "reasoning": "..."}'
+  -d '{"content_id": "5eab9454-30fa-418a-9c49-032cf4195797", "reasoning": "I wrote this myself about my job. I write in short sentences on purpose."}'
 ```
 
 ```json
-
+{
+  "content_id": "5eab9454-30fa-418a-9c49-032cf4195797",
+  "message": "Thanks — a person will review this decision.",
+  "status": "under_review"
+}
 ```
 
 **What the log shows afterwards**
 
-```bash
-$ curl "http://127.0.0.1:5000/log?limit=3"
-```
+The two entries in `logs/audit.jsonl` for that `content_id`, from
+`GET /log?limit=6`: the original decision, then the appeal with status
+`under_review`. The original entry is left as it was.
 
 ```json
-
+{
+  "combined_score": 0.6793,
+  "content_id": "5eab9454-30fa-418a-9c49-032cf4195797",
+  "creator_id": "trisha",
+  "guess": "unsure",
+  "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+  "model_score": 0.7728,
+  "status": "decided",
+  "style_score": 0.5857,
+  "timestamp": "2026-11-28T00:01:44+00:00"
+}
+{
+  "content_id": "5eab9454-30fa-418a-9c49-032cf4195797",
+  "creator_id": "trisha",
+  "event": "appeal",
+  "reasoning": "I wrote this myself about my job. I write in short sentences on purpose.",
+  "status": "under_review",
+  "timestamp": "2026-11-28T00:01:52+00:00"
+}
 ```
 
 ---
