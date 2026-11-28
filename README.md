@@ -45,7 +45,7 @@ Provenance Guard takes a piece of writing and estimates whether it was written b
 2. **Signal one, the model** — `detector.py::model_signal`. GPT-2 runs locally and measures how predictable the text is (its perplexity). That becomes `model_score` on a 0–1 scale, where higher means more AI-like. Text too short for the model to read (fewer than 3 tokens) gets a `400 text_too_short`, which is also logged.
 3. **Signal two, the style** — `stylometry.py::style_signal`. This looks at the shape of the text: how much sentence lengths vary, how varied the vocabulary is, and how much punctuation there is. It returns `style_score` on the same 0–1 scale.
 4. **Combine** — `scoring.py::combine_signals`. The two scores are averaged with equal weights (0.5 each, from `config.py`) into one combined score, which the response returns as `confidence`.
-5. **Label** — `scoring.py::score_to_label`. A combined score of 0.35 or below is labelled human, 0.70 or above is labelled AI, and anything in between is unsure. It returns a short `guess` (`human`, `unsure` or `ai`) and a plain-English sentence for the writer.
+5. **Label** — `scoring.py::score_to_label`. A combined score of 0.35 or below is labelled human, 0.70 (raised to 0.80 in unit 8 — see The Improvement) or above is labelled AI, and anything in between is unsure. It returns a short `guess` (`human`, `unsure` or `ai`) and a plain-English sentence for the writer.
 6. **Log** — `audit.py::log_decision`. One line goes into `logs/audit.jsonl` with the timestamp, content_id, creator_id, guess, both signal scores, the combined score, the label, and `status: "decided"`.
 7. **Respond** — `app.py::submit`. The writer gets back the `content_id`, guess, confidence, label and both signal scores. If they think the label is wrong, they can send that `content_id` and a short explanation to `POST /appeal`. That moves the item to `under_review` for a person to look at, without changing the original decision. Rejected appeals (a missing field, or an unknown content_id) are logged too.
 
@@ -89,7 +89,7 @@ Combining rule: scoring.py::combine_signals
 
 **A case where my two signals split, and what my rule does with it:**
 
-On my clearly-AI calibration text (a generic "Artificial intelligence has the potential to transform many aspects of modern society…" paragraph), the model signal scored **0.8954** but the style signal only **0.5687**, a gap of 0.33. The sentences are all of similar length, which reads as AI-like, but the vocabulary is varied and the punctuation density is normal, which pulls the style score toward the middle. The equal-weight average gives **0.7320**, still above the 0.70 AI threshold, so the style signal's doubt lowers the score without changing the outcome.
+On my clearly-AI calibration text (a generic "Artificial intelligence has the potential to transform many aspects of modern society…" paragraph), the model signal scored **0.8954** but the style signal only **0.5687**, a gap of 0.33. The sentences are all of similar length, which reads as AI-like, but the vocabulary is varied and the punctuation density is normal, which pulls the style score toward the middle. The equal-weight average gives **0.7320**, still above the 0.70 (raised to 0.80 in unit 8 — see The Improvement) AI threshold, so the style signal's doubt lowers the score without changing the outcome. *Since the threshold went up to 0.80, this clearly-AI calibration text (0.732) now lands in "unsure".*
 
 | Calibration input | model_score | style_score | Average |
 |---|---|---|---|
@@ -231,6 +231,10 @@ The two entries in `logs/audit.jsonl` for that `content_id`, from
 **Moment 1 — criteria.** I first set my false-positive target at 5 of 10. I asked Claude to check it, and it pointed out that a 'high-confidence' label wrong half the time is no better than a coin flip, and that my own reasoning (detection is imperfect) argued for using the unsure label, not for a looser target. I changed it to at most 2 of 10, and added 'in each of three trials' after Claude Code pointed out that unit 8 tests across three trials. The numbers and the reasons are mine; AI helped format them and check they were testable.
 
 **Moment 2 — thresholds.** Claude Code ran my four calibration inputs and showed that my plain human text scored 0.6793 combined, which the default 0.65 AI threshold would have labeled high-confidence AI. Claude laid out three threshold options with the label each input would get. I chose to raise the AI threshold to 0.70 so the plain writer lands in 'unsure' while clearly-AI text (0.732) still reaches the AI label. I noted the margin is thin and will check it across trials in unit 8.
+
+**Moment 3 (unit 8) — testing honestly.** My first Criterion 2 and 3 run passed, but Claude Code pointed out that the "clearly human" texts were written by Claude imitating casual writing. I replaced them with five pieces of my own writing, and both criteria went from MET to MISSED (gap 0.39 → 0.03). I kept the honest result.
+
+**Moment 4 (unit 8) — diagnosis and the fix.** I identified that both signals were pushing my writing into the AI label; Claude helped me write that up with my scores and laid out three fix options with the effect each would have on my false positives. I chose raising the AI threshold to 0.80, knowing it would cost AI-label coverage.
 
 <!-- ═══════════════════════ UNIT 8 — THE TEST ═══════════════════════ -->
 
@@ -663,13 +667,20 @@ It helped the writers it was aimed at: none of my 10 pieces and none of the 8 fa
 <!-- For each attack still getting through and each criterion still missed:
      what you'd do, and why you stopped. -->
 
+**C2 and C3 — signal one can't separate my writing from AI (gap 0.03; everything now lands in "unsure").** Raising the threshold moved a cut-off but didn't change a single score. The real fix is upstream: a first signal that doesn't treat clear, predictable writing as AI — a different or recalibrated model — then re-tuning both thresholds. I stopped because that's a second change, and the one-change rule keeps before and after comparable.
 
+**Evasion (EV01–EV09) — AI text with typos or edits lands in "unsure".** Typos make text unpredictable to GPT-2, which lowers signal one. A fix would be normalizing spelling before scoring, but that risks raising scores for real writers with typos, which is the opposite of what I prioritized. Not attempted.
+
+**Non-English text and emoji (MF05–MF08) labeled AI.** stylometry.py::words() only matches a–z, so text in other scripts has no "words" and all style measures max out. Fix: match letters in any script, and return a neutral 0.5 when there are no words. This is the next fix I'd make — it's small and protects writers in other languages. Stopped because of the one-change rule.
+
+**Malformed creator_id (RQ06) and the shared IP bucket.** The route accepted an object as creator_id and logged it; it should reject anything that isn't a non-empty string with a 400. Anonymous callers share one rate-limit bucket per IP, so one bad caller can block others at the same address. Fixes: validate creator_id; rate-limit malformed requests separately.
 
 **The trade I'd make if this ran for real:**
 
 <!-- Two sentences. Fewer wrong accusations means more AI text getting through.
      Say which way you'd go and WHO PAYS FOR IT. -->
 
+I'd keep the higher threshold: fewer wrong accusations, more AI text getting through. The people who pay are readers and the site, who see some undisclosed AI writing — but a wrongly accused writer pays far more, and the writers this system wrongly flags are often non-native and plain writers with the least room to argue back.
 
 
 <!-- ═════════════════════════════════════════════════════════════════════
