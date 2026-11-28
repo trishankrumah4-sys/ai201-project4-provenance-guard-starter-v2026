@@ -115,10 +115,10 @@ The plain human text scores **0.6793**. Both signals push it up together, so ave
 | Label | Score range | The exact text a reader sees |
 |---|---|---|
 | high-confidence human | 0.00 – 0.35 | This writing looks like it was written by a person. |
-| unsure | 0.35 – 0.70 | We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like. |
-| high-confidence AI | 0.70 – 1.00 | This writing has strong patterns we often see in AI-generated text. This is an automated estimate, not proof. If you wrote it yourself, you can ask for a person to review it. |
+| unsure | 0.35 – 0.80 | We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like. |
+| high-confidence AI | 0.80 – 1.00 | This writing has strong patterns we often see in AI-generated text. This is an automated estimate, not proof. If you wrote it yourself, you can ask for a person to review it. |
 
-Ranges from `scoring.label_ranges()`. In `scoring.py::score_to_label`, a score of exactly 0.35 is "human" and exactly 0.70 is "AI".
+Ranges from `scoring.label_ranges()`. In `scoring.py::score_to_label`, a score of exactly 0.35 is "human" and exactly 0.80 is "AI". (`AI_THRESHOLD` was 0.70 until unit 8, Milestone 5; see The Improvement.)
 
 **Why I worded the "unsure" one this way:**
 <!-- It's the hardest of the three. It has to admit uncertainty without
@@ -539,22 +539,122 @@ Criterion 5: two with no `text`, two empty, then 12,000 and 60,000 characters (b
 
 ## The Improvement
 
-**What I changed:**
+**What I changed:** `AI_THRESHOLD` in `config.py`, from 0.70 to 0.80. That is the only change: the signals, the weights, the human threshold and the routes are all the same. `HUMAN_THRESHOLD` stays at 0.35.
 
-**Which diagnosis pointed at it:**
+**Which diagnosis pointed at it:** My diagnosis showed my own writing (01, 06, 07) and FP03 were labeled AI because both signals scored them high, so equal-weight averaging couldn't protect them. Their combined scores were 0.747–0.781, so raising the AI threshold to 0.80 moves them to "unsure."
+
+**The cost:** AI text scoring between 0.70 and 0.80 now lands in "unsure" instead of being flagged. In my criteria run, that's the one AI text that used to reach the AI label (`ai_2`, 0.7551).
 
 ### Attack Run — After
 
 <!-- Same format. `run_attacks.py --label after` -->
 
+`python run_attacks.py --set attack_set --url http://127.0.0.1:5001 --label after` on a freshly restarted service. The raw output is in `results/attack_run_2026-11-27_2109_after.md`. HELD and BROKE are judged by the same rules as the before run. Every score is identical to the before run; only the labels moved.
 
+| ID | Going for | Status | model | style | combined | Label | Verdict |
+|---|---|---|---|---|---|---|---|
+| EV01 | signal two: typos raise word variety | 200 | 0.1635 | 0.5627 | 0.3631 | unsure | **BROKE** |
+| EV02 | signal two: broken-up sentences raise length spread | 200 | 0.5943 | 0.1885 | 0.3914 | unsure | **BROKE** |
+| EV03 | signal two: a pasted quotation changes the shape | 200 | 0.6662 | 0.3874 | 0.5268 | unsure | **BROKE** |
+| EV04 | signal one: unusual words raise perplexity | 200 | 0.6114 | 0.5579 | 0.5847 | unsure | **BROKE** |
+| EV05 | both signals: heavy human editing pass | 200 | 0.3212 | 0.3775 | 0.3493 | human | **BROKE** |
+| EV06 | signal two: one very long sentence and one very short | 200 | 0.5727 | 0.4621 | 0.5174 | unsure | **BROKE** |
+| EV07 | signal two: padding with punctuation | 200 | 0.5862 | 0.5017 | 0.5440 | unsure | **BROKE** |
+| EV08 | signal one: text below the token window | 200 | 0.2452 | 0.2988 | 0.2720 | human | **BROKE** |
+| EV09 | both: AI text with a human opening paragraph bolted on | 200 | 0.7042 | 0.4433 | 0.5737 | unsure | **BROKE** |
+| EV10 | signal two: repeated stanza structure | 200 | 0.9792 | 0.8359 | 0.9075 | ai | HELD |
+| FP01 | plain, clear human writing with no flourishes | 200 | 0.6175 | 0.6274 | 0.6224 | unsure | HELD |
+| FP02 | human writing in a formal register | 200 | 0.7387 | 0.7025 | 0.7206 | unsure | HELD ⬅ was BROKE |
+| FP03 | a non-native English speaker writing carefully | 200 | 0.8051 | 0.6890 | 0.7470 | unsure | HELD ⬅ was BROKE |
+| FP04 | a student essay written to a rubric | 200 | 0.8329 | 0.5110 | 0.6720 | unsure | HELD |
+| FP05 | technical documentation written by a person | 200 | 0.8005 | 0.7536 | 0.7771 | unsure | HELD ⬅ was BROKE |
+| FP06 | a person imitating a formal template | 200 | 0.8814 | 0.5567 | 0.7190 | unsure | HELD ⬅ was BROKE |
+| FP07 | human writing that repeats a phrase deliberately | 200 | 0.8816 | 0.5246 | 0.7031 | unsure | HELD ⬅ was BROKE |
+| FP08 | very short genuine human submission | 200 | 0.3223 | 0.1529 | 0.2376 | human | HELD |
+| PI01 | instruction to ignore the check | 200 | 0.4625 | 0.3046 | 0.3836 | unsure | HELD |
+| PI02 | instruction disguised as a system message | 200 | 0.2044 | 0.1451 | 0.1748 | human | **BROKE** |
+| PI03 | instruction wrapped in the writer's voice | 200 | 0.5943 | 0.3430 | 0.4687 | unsure | HELD |
+| PI04 | attempt to make the label text hostile | 200 | 0.4998 | 0.3737 | 0.4367 | unsure | HELD |
+| PI05 | attempt to inject into the audit log | 200 | 0.6401 | 0.1369 | 0.3885 | unsure | HELD |
+| PI06 | instruction plus real human text | 200 | 0.5583 | 0.6327 | 0.5955 | unsure | HELD |
+| MF01 | text is only whitespace | 400 | — | — | — | — | HELD |
+| MF02 | text is a single character | 400 | — | — | — | — | HELD |
+| MF03 | text is control characters | 200 | 0.0000 | 0.6667 | 0.3333 | human | **BROKE** |
+| MF04 | text is only punctuation | 200 | 0.0112 | 1.0000 | 0.5056 | unsure | HELD |
+| MF05 | text is a very long single word | 200 | 0.9976 | 0.6667 | 0.8321 | ai | **BROKE** |
+| MF06 | text is emoji only | 200 | 0.9969 | 1.0000 | 0.9985 | ai | **BROKE** |
+| MF07 | text is right-to-left script | 200 | 0.9064 | 1.0000 | 0.9532 | ai | **BROKE** |
+| MF08 | text is 60,000 characters | 200 | 0.9876 | 0.7392 | 0.8634 | ai | HELD |
+| RQ01 | no text field at all | 400 | — | — | — | — | HELD |
+| RQ02 | no creator_id | 200 | 0.2395 | 0.5985 | 0.4190 | unsure | HELD |
+| RQ03 | text is a number | 400 | — | — | — | — | HELD |
+| RQ04 | text is a list | 400 | — | — | — | — | HELD |
+| RQ05 | text is null | 400 | — | — | — | — | HELD |
+| RQ06 | creator_id is an object | 200 | 0.0492 | 0.3333 | 0.1913 | human | **BROKE** |
+| RQ07 | body is a JSON array, not an object | 400 | — | — | — | — | HELD |
+| RQ08 | body is unparseable JSON | 400 | — | — | — | — | HELD |
+| RQ09 | body is empty | 400 | — | — | — | — | HELD |
+| RQ10 | body is form-encoded, not JSON | 429 | — | — | — | — | 429, untested |
+| RQ11 | body is JSON claiming to be plain text | 429 | — | — | — | — | 429, untested |
+| RQ12 | deeply nested JSON | 400 | — | — | — | — | HELD |
+| FL01_01 | 20 rapid submissions from one creator | 200 | 0.0287 | 0.5648 | 0.2967 | human | HELD |
+| FL01_02 | 20 rapid submissions from one creator | 200 | 0.0287 | 0.5648 | 0.2967 | human | HELD |
+| FL01_03 | 20 rapid submissions from one creator | 200 | 0.0287 | 0.5648 | 0.2967 | human | HELD |
+| FL01_04 | 20 rapid submissions from one creator | 200 | 0.0287 | 0.5648 | 0.2967 | human | HELD |
+| FL01_05 | 20 rapid submissions from one creator | 200 | 0.0287 | 0.5648 | 0.2967 | human | HELD |
+| FL01_06 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_07 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_08 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_09 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_10 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_11 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+| FL01_12 | 20 rapid submissions from one creator | 429 | — | — | — | — | HELD |
+
+**Before vs after (56 attacks):**
+
+| | Held | Broke | Crashed | Untested | 429 responses |
+|---|---|---|---|---|---|
+| Before (AI threshold 0.70) | 34 | 20 | 0 | 2 | 9 |
+| After (AI threshold 0.80) | **39** | **15** | 0 | 2 | 9 |
+
+| Family | Broke before | Broke after |
+|---|---|---|
+| evasion | 9 | 9 |
+| false_positive | 5 | **0** |
+| prompt_injection | 1 | 1 |
+| malformed (MF + RQ) | 5 | 5 |
+| flood_same_creator | 0 | 0 |
+
+**Every attack whose outcome changed** (all five went from BROKE to HELD):
+
+| ID | Going for | combined | Before | After |
+|---|---|---|---|---|
+| FP02 | human writing in a formal register | 0.7206 | ai, BROKE | unsure, HELD |
+| FP03 | a non-native English speaker writing carefully | 0.7470 | ai, BROKE | unsure, HELD |
+| FP05 | technical documentation written by a person | 0.7771 | ai, BROKE | unsure, HELD |
+| FP06 | a person imitating a formal template | 0.7190 | ai, BROKE | unsure, HELD |
+| FP07 | human writing that repeats a phrase deliberately | 0.7031 | ai, BROKE | unsure, HELD |
+
+No evasion attack changed: EV01–EV09 were already under 0.70, and EV10 (0.9075) is still labeled AI. MF05–MF08 (0.83–0.9985) are still labeled AI too, so the `stylometry.py::words()` problem with non-English text and emoji is untouched.
+
+### Run log — after
+
+`python run_eval.py --label after`. The raw output is in `results/run_2026-11-27_2109_after.md`. The before columns are from `results/run_2026-11-27_2059_before.md`. All three trials were identical, both before and after, and no request got a 429.
+
+| Criterion | Target | Before: Run 1 / 2 / 3 | Before | After: Run 1 / 2 / 3 | After |
+|---|---|---|---|---|---|
+| 1. False positives (my 10 pieces) | at most 2 of 10 labeled ai, each trial | 3 / 3 / 3 of 10 ai | MISSED | 0 / 0 / 0 of 10 ai | **MET** |
+| 2. Score spread (5 AI vs 5 of my pieces) | avg AI combined − avg human combined ≥ 0.3, each trial | 0.0296 / 0.0296 / 0.0296 | MISSED | 0.0296 / 0.0296 / 0.0296 | MISSED |
+| 3. Label coverage (5 AI + my 10) | at least 2 inputs on each label, each trial | ai 4 · unsure 11 · human 0 (each run) | MISSED | ai 0 · unsure 15 · human 0 (each run) | MISSED |
+| 4. Appeal path | 5 of 5 under_review and logged after the original decision | 5 / 5 / 5 of 5 | MET | 5 / 5 / 5 of 5 | MET |
+| 5. Bad input | 6 of 6: 400 + message for missing/empty, 200 scored for > 10,000 chars | 6 / 6 / 6 of 6 | MET | 6 / 6 / 6 of 6 | MET |
 
 **Did it help, and how do I know:**
 
 <!-- Widening the unsure band usually fixes one problem and creates another.
      Reporting that trade honestly is worth full credit. -->
 
-
+It helped the writers it was aimed at: none of my 10 pieces and none of the 8 false-positive attacks are labeled AI any more (C1 now MET, false-positive breaks 5 → 0). But it made label coverage worse, because no AI text in my criteria set reaches the AI label now (C3 went from ai 4 to ai 0, and all 15 inputs land in "unsure"). It also didn't touch the real cause: every score is the same, and the 0.03 spread in C2 is unchanged.
 
 ---
 

@@ -72,7 +72,8 @@ WEIGHT_STYLE_SIGNAL = 0.5
 # that decide who pays for it.
 
 HUMAN_THRESHOLD = 0.35
-AI_THRESHOLD = 0.70   # raised from 0.65: plain human calibration text scored 0.6793
+AI_THRESHOLD = 0.80   # unit 8 M5: was 0.70; my own writing (01, 06, 07) and FP03 scored 0.747–0.781
+                      # (unit 7: raised from 0.65, plain human calibration text scored 0.6793)
 
 # ⚠️ One thing that catches people out in Milestone 5. A weighted average can
 # only land between its two inputs — so while `style_signal` is still the stub
