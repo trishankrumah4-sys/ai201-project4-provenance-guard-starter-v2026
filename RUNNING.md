@@ -306,3 +306,68 @@ is evidence, and the entries you paste into your README are what unit 8 grades.
 
 **Do not delete and recreate this repository.** You submit the same URL both
 units.
+
+---
+
+## Capstone run path (Path B)
+
+Provenance Guard runs **locally, with logs** (Path B). The gpt2 model alone is
+about 550 MB, which is over a 512 MB free hosting tier before a single request
+arrives. These are the exact commands from a clean checkout on macOS or Linux.
+
+### What you need
+
+| Requirement | Detail |
+|---|---|
+| Python | **3.11, 3.12 or 3.13.** Not 3.14: the pins in `requirements.txt` don't support it. If `python3 --version` says 3.14, use `python3.13` explicitly, as below. |
+| Packages | `requirements.txt`, pinned with both lower and upper bounds: `flask>=3.0,<4.0`, `flask-limiter>=3.5,<4.0`, `requests>=2.31,<3.0`, `transformers>=4.44,<5.0`, `torch>=2.2,<3.0`, `gunicorn>=21.2,<24.0`, `certifi>=2026.10.19`. The install pulls in torch and takes several minutes. |
+| Model | `gpt2` (signal one), downloaded once by `python detector.py` into the Hugging Face cache (`~/.cache/huggingface`). About **550 MB** on disk (541 MB measured). |
+| Disk and memory | About 2 GB free disk for torch and the model. The model is loaded into RAM to score. |
+| Port | **5001**, not the default 5000. On macOS, AirPlay Receiver (Control Center) already listens on port 5000, so a request to 5000 can reach AirPlay instead of this service. Either use `PORT=5001` as below, or turn off System Settings → General → AirDrop & Handoff → AirPlay Receiver. |
+
+### Commands
+
+```bash
+git clone https://github.com/trishankrumah4-sys/ai201-project4-provenance-guard-starter-v2026.git
+cd ai201-project4-provenance-guard-starter-v2026
+python3.13 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt    # several minutes: torch is large
+python detector.py                 # downloads gpt2 (~550 MB) the first time, then scores a sample
+python test.py                     # optional check: should say "9 passed"
+PORT=5001 python app.py            # leave this running
+```
+
+In a second terminal:
+
+```bash
+curl -X POST http://127.0.0.1:5001/submit \
+  -H "Content-Type: application/json" \
+  -d '{"text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things.", "creator_id": "readme_test"}'
+```
+
+You should get a 200 with `content_id`, `guess`, `confidence`, `label`,
+`model_score` and `style_score`, and a new line in `logs/audit.jsonl` with
+`endpoint`, `duration_ms` and `text_length`. The first submission after a
+start is slow while the model loads into memory (see **What It Costs** in the
+README).
+
+Rate limiting is **on** (5 per minute, 50 per day, per `creator_id`), so
+repeated tests should use different `creator_id` values.
+
+### What a clean checkout doesn't include
+
+Found by following the commands above in a fresh clone:
+
+- **`my_writing/`** (ten `.txt` files, `01.txt`–`10.txt`) is kept out of git on
+  purpose, because it's my own writing. The service runs without it, but
+  `python run_eval.py` needs it: without it, `scenarios.py` stops with
+  "my_writing/ should hold 10 .txt files". To rerun the criteria, add ten
+  pieces of your own writing there.
+- **`attack_set/`** (the unit 8 attack CSVs) is also kept out of git.
+  `python run_attacks.py --set attack_set` needs it unzipped into the repo.
+- **The audit log is committed evidence.** Every test request you send appends
+  to `logs/audit.jsonl`, so don't commit test traffic you don't mean to keep.
+- **The gpt2 download is shared.** `detector.py` stores the model in the Hugging
+  Face cache in your home folder, not in the repo, so a second clone on the
+  same machine reuses it instead of downloading 550 MB again.

@@ -58,7 +58,9 @@ AI_TEXTS = [
 # texts Claude Code wrote imitating casual human writing; I replaced them
 # because a "human" set written by an AI doesn't test what criterion 2 claims.
 HUMAN_FILES = ["01.txt", "07.txt", "08.txt", "09.txt", "10.txt"]
-HUMAN_TEXTS = [MY_TEXTS[MY_FILES.index(name)] for name in HUMAN_FILES]
+# Missing files are skipped here so validate() can say what's wrong, rather
+# than the import crashing (my_writing/ isn't in the repo).
+HUMAN_TEXTS = [MY_TEXTS[MY_FILES.index(name)] for name in HUMAN_FILES if name in MY_FILES]
 AI_SOURCES = [f"ai_{i}" for i in range(1, len(AI_TEXTS) + 1)]
 
 # Criterion 5: real-looking prose, long enough to need trimming.
@@ -130,7 +132,11 @@ def validate() -> list[str]:
     """
     problems = []
     if len(MY_TEXTS) != 10:
-        problems.append(f"my_writing/ should hold 10 .txt files, found {len(MY_TEXTS)}")
+        problems.append(f"my_writing/ should hold 10 .txt files (01.txt–10.txt), found "
+                        f"{len(MY_TEXTS)}. It's kept out of git on purpose; see RUNNING.md.")
+    missing = [name for name in HUMAN_FILES if name not in MY_FILES]
+    if missing:
+        problems.append(f"criterion 2 needs my_writing/{', '.join(missing)}")
 
     for i, scenario in enumerate(SCENARIOS, 1):
         if not scenario.get("name"):

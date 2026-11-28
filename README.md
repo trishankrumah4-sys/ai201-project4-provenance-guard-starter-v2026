@@ -738,3 +738,53 @@ I'm extending Provenance Guard with shape B, hardening against failure. I'm addi
 - I'm not rewriting stylometry.words() to score other languages. Rejecting unsupported text is one change; making it score correctly is a second project.
 - I'm not changing thresholds or weights, and I'm not adding timeout or model-failure handling.
 - I'm not hosting it (Path A). It loads a ~550 MB model, so it runs locally (Path B).
+
+**Instrumentation**
+
+Every `/submit` log entry now also records `endpoint`, `duration_ms` (from the request arriving, timed in `app.py::_start_timer`, to just before the response) and `text_length` (characters received). That covers decisions, validation rejections, `text_too_short` and 429s. The fields come from `app.py::request_meta`, which never reads the text into the log. Any unexpected exception goes through `app.py::unexpected_error`: the caller gets a JSON 500, and `audit.py::log_error` writes an entry with `event: "error"`, the exception type and `duration_ms`. It deliberately leaves out the exception message, which could quote the submitted text.
+
+Ten entries from `logs/audit.jsonl`: the cold-start request, five of the warm cost-run requests, and four rejections from the validation layer (no letters, unsupported script, an object as `creator_id`, missing text):
+
+```json
+{"timestamp": "2026-11-28T03:57:27+00:00", "content_id": "24d96299-7c85-4991-8fa6-b330f1fc6712", "creator_id": "cost_coldstart", "guess": "human", "model_score": 0.1757, "style_score": 0.391, "combined_score": 0.2833, "label": "This writing looks like it was written by a person.", "status": "decided", "endpoint": "/submit", "duration_ms": 4283.5, "text_length": 71}
+{"timestamp": "2026-11-28T03:57:27+00:00", "content_id": "04891207-cf2a-4569-9141-c24248644f0a", "creator_id": "cost_warm_1", "guess": "unsure", "model_score": 0.7519, "style_score": 0.5662, "combined_score": 0.6591, "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.", "status": "decided", "endpoint": "/submit", "duration_ms": 25.0, "text_length": 121}
+{"timestamp": "2026-11-28T03:57:27+00:00", "content_id": "6088eaec-8688-4953-8df1-93634a36e1ce", "creator_id": "cost_warm_2", "guess": "unsure", "model_score": 0.5547, "style_score": 0.5931, "combined_score": 0.5739, "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.", "status": "decided", "endpoint": "/submit", "duration_ms": 23.4, "text_length": 125}
+{"timestamp": "2026-11-28T03:57:27+00:00", "content_id": "5fc2909b-fd9a-4804-95ef-4c57bfc74250", "creator_id": "cost_warm_3", "guess": "human", "model_score": 0.54, "style_score": 0.0578, "combined_score": 0.2989, "label": "This writing looks like it was written by a person.", "status": "decided", "endpoint": "/submit", "duration_ms": 28.6, "text_length": 131}
+{"timestamp": "2026-11-28T03:57:27+00:00", "content_id": "de1707a6-c2cf-4e5b-ac93-b7a740624845", "creator_id": "cost_warm_9", "guess": "unsure", "model_score": 0.4053, "style_score": 0.6375, "combined_score": 0.5214, "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.", "status": "decided", "endpoint": "/submit", "duration_ms": 25.8, "text_length": 116}
+{"timestamp": "2026-11-28T03:57:27+00:00", "content_id": "1c94e1d9-914f-4395-87fd-72961d78751d", "creator_id": "cost_warm_10", "guess": "unsure", "model_score": 0.5014, "style_score": 0.6112, "combined_score": 0.5563, "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.", "status": "decided", "endpoint": "/submit", "duration_ms": 22.4, "text_length": 125}
+{"timestamp": "2026-11-28T03:59:17+00:00", "creator_id": "instr_emoji", "status": "rejected", "event": "rejected", "reason": "no_scorable_text", "endpoint": "/submit", "duration_ms": 0.8, "text_length": 6}
+{"timestamp": "2026-11-28T03:59:17+00:00", "creator_id": "instr_arabic", "status": "rejected", "event": "rejected", "reason": "unsupported_language", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 48}
+{"timestamp": "2026-11-28T03:59:17+00:00", "creator_id": "unknown", "status": "rejected", "event": "rejected", "reason": "invalid_creator_id", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 50}
+{"timestamp": "2026-11-28T03:59:17+00:00", "creator_id": "instr_missing", "status": "rejected", "event": "rejected", "reason": "missing_text", "endpoint": "/submit", "duration_ms": 0.1, "text_length": null}
+```
+
+The 500 path was tested without changing service code, using Flask's test client in a separate process with `stylometry.style_signal` patched to raise `RuntimeError("SECRET TEXT: ...")` and the log pointed at a scratch file. The response was `{"error": "internal_error", ...}` with status 500, and this was the entry. Neither the text nor the exception message appears in it:
+
+```json
+{"timestamp": "2026-11-28T03:56:21+00:00", "event": "error", "status": "error", "error_type": "RuntimeError", "endpoint": "/submit", "duration_ms": 0.1, "text_length": 60}
+```
+
+**What It Costs**
+
+Cost is seconds of compute per request, measured from `duration_ms` in the audit log (matched by `content_id`). The run was on port 5001 on my laptop (Apple Silicon, 8 GB, CPU only). I restarted the service, sent one request (the cold start, which also served as the warm-up), then sent 10 normal submissions of 116–131 characters, each with its own `creator_id` so none were rate limited.
+
+| # | creator_id | duration_ms |
+|---|---|---|
+| 1 | `cost_warm_1` | 25.0 |
+| 2 | `cost_warm_2` | 23.4 |
+| 3 | `cost_warm_3` | 28.6 |
+| 4 | `cost_warm_4` | 24.7 |
+| 5 | `cost_warm_5` | 22.5 |
+| 6 | `cost_warm_6` | 23.0 |
+| 7 | `cost_warm_7` | 21.9 |
+| 8 | `cost_warm_8` | 23.2 |
+| 9 | `cost_warm_9` | 25.8 |
+| 10 | `cost_warm_10` | 22.4 |
+
+- **Average (warm):** 24.1 ms
+- **Slowest (warm):** 28.6 ms (fastest 21.9 ms)
+- **Cold start:** 4283.5 ms, about 4.3 s. That's the first request after a restart, while gpt2 loads into memory. Every request after it costs about 0.02 s.
+
+Most of the per-request cost is the one-off model load. After that, a short submission is cheap: well under a tenth of a second. Longer texts take longer to score, up to the 400-token limit the detector reads (`config.DETECTOR_MAX_TOKENS`).
+
+Decision: a missing creator_id now returns 400, because an anonymous submission can't be appealed or rate-limited fairly.

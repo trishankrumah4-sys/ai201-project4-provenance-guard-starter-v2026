@@ -112,6 +112,20 @@ def log_rejection(creator_id: str, reason: str, **extra) -> dict:
     })
 
 
+def log_error(error_type: str, **extra) -> dict:
+    """
+    Capstone: record an unexpected exception — its type and timing, never the
+    exception message, which could quote the submitted text.
+    """
+    return _append({
+        "timestamp": _now(),
+        "event": "error",
+        "status": "error",
+        "error_type": error_type,
+        **extra,
+    })
+
+
 def _append(entry: dict) -> dict:
     config.LOG_DIR.mkdir(parents=True, exist_ok=True)
     line = json.dumps(entry, ensure_ascii=False)

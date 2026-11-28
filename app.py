@@ -24,9 +24,11 @@ Routes:
     GET  /health      is the service up, and is the model loaded
 """
 
+import time
 import uuid
 
-from flask import Flask, jsonify, request
+from flask import Flask, g, jsonify, request
+from werkzeug.exceptions import HTTPException
 
 import audit
 import config
@@ -34,6 +36,46 @@ import scoring
 import stylometry
 
 app = Flask(__name__)
+
+
+# ── Capstone: structured logging ──────────────────────────────────────────────
+
+@app.before_request
+def _start_timer():
+    g.request_started = time.perf_counter()
+
+
+def request_meta() -> dict:
+    """
+    Structured fields added to every /submit log entry: which endpoint, how
+    long the request has taken so far, and how many characters of text came
+    in. Never the text itself.
+    """
+    started = g.get("request_started")
+    duration_ms = round((time.perf_counter() - started) * 1000, 1) if started else None
+    payload = request.get_json(silent=True)
+    text = payload.get("text") if isinstance(payload, dict) else None
+    return {
+        "endpoint": request.path,
+        "duration_ms": duration_ms,
+        "text_length": len(text) if isinstance(text, str) else None,
+    }
+
+
+@app.errorhandler(Exception)
+def unexpected_error(exc):
+    """
+    Anything that wasn't handled becomes a JSON 500 and an "error" log entry
+    (exception type and timing only — the message could contain the text).
+    HTTP errors like 404 or 429 pass through to their usual responses.
+    """
+    if isinstance(exc, HTTPException):
+        return exc
+    audit.log_error(error_type=type(exc).__name__, **request_meta())
+    return jsonify({
+        "error": "internal_error",
+        "message": "Something went wrong on our side, so this wasn't scored. Please try again.",
+    }), 500
 
 # Text longer than this is trimmed to its first MAX_TEXT_CHARS characters and
 # scored normally (criterion 5).
@@ -109,10 +151,12 @@ if config.RATE_LIMITING_ENABLED:
         payload = request.get_json(silent=True)
         if not isinstance(payload, dict):
             payload = {}
+        creator = payload.get("creator_id")
         audit.log_rejection(
-            creator_id=payload.get("creator_id", "unknown"),
+            creator_id=creator if isinstance(creator, str) else "unknown",
             reason="rate_limited",
             limit=str(exc.description),
+            **request_meta(),
         )
         return jsonify({
             "error": "rate_limited",
@@ -171,7 +215,7 @@ def validate_submission(payload):
     creator_id = payload.get("creator_id")
 
     def reject(error, message, logged_creator):
-        audit.log_rejection(creator_id=logged_creator, reason=error)
+        audit.log_rejection(creator_id=logged_creator, reason=error, **request_meta())
         return None, (jsonify({"error": error, "message": message}), 400)
 
     # An object or a number in creator_id is never logged as-is (unit 8, RQ06).
@@ -274,7 +318,7 @@ def submit():
 
     def reject(status, error, message):
         """Refuse the input, leave a trace in the log, and say why."""
-        audit.log_rejection(creator_id=creator_id, reason=error)
+        audit.log_rejection(creator_id=creator_id, reason=error, **request_meta())
         return jsonify({"error": error, "message": message}), status
 
     try:
@@ -300,6 +344,7 @@ def submit():
         combined_score=combined,
         label=label,
         status="decided",
+        **request_meta(),   # measured after scoring, just before the response
     )
 
     return jsonify({
