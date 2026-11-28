@@ -39,7 +39,15 @@
 <!-- The path a submission takes, from arriving to the label a reader sees.
      Six or seven steps — this is the trace you wrote in Milestone 1. -->
 
+Provenance Guard takes a piece of writing and estimates whether it was written by a person or with an AI tool. Here is what happens to one submission, from the moment it's sent to the label the writer reads.
 
+1. **The request arrives** — `app.py::submit`. It reads `text` and `creator_id` from the JSON body. Missing text gets a `400 missing_text`, and empty or whitespace-only text gets a `400 empty_text`. Both are recorded with `audit.log_rejection` and never scored. Text over 10,000 characters isn't turned away: it's trimmed to the first 10,000 and scored normally.
+2. **Signal one, the model** — `detector.py::model_signal`. GPT-2 runs locally and measures how predictable the text is (its perplexity). That becomes `model_score` on a 0–1 scale, where higher means more AI-like. Text too short for the model to read (fewer than 3 tokens) gets a `400 text_too_short`, which is also logged.
+3. **Signal two, the style** — `stylometry.py::style_signal`. This looks at the shape of the text: how much sentence lengths vary, how varied the vocabulary is, and how much punctuation there is. It returns `style_score` on the same 0–1 scale.
+4. **Combine** — `scoring.py::combine_signals`. The two scores are averaged with equal weights (0.5 each, from `config.py`) into one combined score, which the response returns as `confidence`.
+5. **Label** — `scoring.py::score_to_label`. A combined score of 0.35 or below is labelled human, 0.70 or above is labelled AI, and anything in between is unsure. It returns a short `guess` (`human`, `unsure` or `ai`) and a plain-English sentence for the writer.
+6. **Log** — `audit.py::log_decision`. One line goes into `logs/audit.jsonl` with the timestamp, content_id, creator_id, guess, both signal scores, the combined score, the label, and `status: "decided"`.
+7. **Respond** — `app.py::submit`. The writer gets back the `content_id`, guess, confidence, label and both signal scores. If they think the label is wrong, they can send that `content_id` and a short explanation to `POST /appeal`. That moves the item to `under_review` for a person to look at, without changing the original decision. Rejected appeals (a missing field, or an unknown content_id) are logged too.
 
 ---
 
@@ -117,7 +125,7 @@ Ranges from `scoring.label_ranges()`. In `scoring.py::score_to_label`, a score o
      sounding like an accusation, because the person reading it may well have
      written every word themselves. -->
 
-
+Plain, simple writing by real people can land in the middle — my own plain human test text scored 0.68. So the unsure label says clearly that it isn't a finding against the writer, and points them to a person who can review it, instead of leaving them to guess what it means.
 
 ---
 
@@ -133,24 +141,24 @@ Ranges from `scoring.label_ranges()`. In `scoring.py::score_to_label`, a score o
      two off the response, so leaving them out costs you next unit's
      diagnostics. -->
 
-Milestone 3: only the model signal is wired in. `guess`, `confidence`,
-`label` and `style_score` are placeholders until Milestones 4 and 5. The
-service runs on port 5001 because macOS AirPlay Receiver uses 5000.
+The plain human calibration text: real writing in short, simple sentences.
+The same submission is appealed below. The service runs on port 5001 because
+macOS AirPlay Receiver uses 5000.
 
 ```bash
 $ curl -X POST http://127.0.0.1:5001/submit \
   -H "Content-Type: application/json" \
-  -d '{"text": "I started running last spring because my doctor told me to. The first few weeks were hard, and I could barely make it around the block. Over time it got easier, and now I run three times a week.", "creator_id": "trisha"}'
+  -d '{"text": "I work at a grocery store. I start at seven in the morning. First I stock the shelves. Then I help customers find things. My feet hurt at the end of the day. I like my coworkers. We eat lunch together in the back room.", "creator_id": "trisha"}'
 ```
 
 ```json
 {
-  "confidence": null,
-  "content_id": "f61f31e2-a81b-412c-bfbb-d26739de0a39",
-  "guess": "pending",
-  "label": "pending",
-  "model_score": 0.8404,
-  "style_score": null
+  "confidence": 0.6793,
+  "content_id": "5eab9454-30fa-418a-9c49-032cf4195797",
+  "guess": "unsure",
+  "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+  "model_score": 0.7728,
+  "style_score": 0.5857
 }
 ```
 
@@ -158,22 +166,21 @@ Its entry in `logs/audit.jsonl`:
 
 ```json
 {
-  "combined_score": null,
-  "content_id": "f61f31e2-a81b-412c-bfbb-d26739de0a39",
+  "combined_score": 0.6793,
+  "content_id": "5eab9454-30fa-418a-9c49-032cf4195797",
   "creator_id": "trisha",
-  "guess": "pending",
-  "label": null,
-  "model_score": 0.8404,
+  "guess": "unsure",
+  "label": "We couldn't tell whether this was written by a person or with an AI tool. A lot of people's own writing lands here, and it isn't a finding against you. You can ask for a person to review it if you'd like.",
+  "model_score": 0.7728,
   "status": "decided",
-  "style_score": null,
-  "timestamp": "2026-11-27T23:44:40+00:00"
+  "style_score": 0.5857,
+  "timestamp": "2026-11-28T00:01:44+00:00"
 }
 ```
 
 **An appeal**
 
-Appealing the plain human calibration text, which was labelled "unsure"
-(combined score 0.6793):
+The writer of that submission appeals it:
 
 ```bash
 $ curl -X POST http://127.0.0.1:5001/appeal \
@@ -221,17 +228,9 @@ The two entries in `logs/audit.jsonl` for that `content_id`, from
 
 ## How I Used AI
 
-**Moment 1**
+**Moment 1 — criteria.** I first set my false-positive target at 5 of 10. I asked Claude to check it, and it pointed out that a 'high-confidence' label wrong half the time is no better than a coin flip, and that my own reasoning (detection is imperfect) argued for using the unsure label, not for a looser target. I changed it to at most 2 of 10, and added 'in each of three trials' after Claude Code pointed out that unit 8 tests across three trials. The numbers and the reasons are mine; AI helped format them and check they were testable.
 
-- *What I asked for:*
-- *What came back:*
-- *What I changed:*
-
-**Moment 2**
-
-- *What I asked for:*
-- *What came back:*
-- *What I changed:*
+**Moment 2 — thresholds.** Claude Code ran my four calibration inputs and showed that my plain human text scored 0.6793 combined, which the default 0.65 AI threshold would have labeled high-confidence AI. Claude laid out three threshold options with the label each input would get. I chose to raise the AI threshold to 0.70 so the plain writer lands in 'unsure' while clearly-AI text (0.732) still reaches the AI label. I noted the margin is thin and will check it across trials in unit 8.
 
 <!-- ═══════════════════════ UNIT 8 — THE TEST ═══════════════════════ -->
 

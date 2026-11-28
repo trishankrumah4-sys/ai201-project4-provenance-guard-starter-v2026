@@ -289,28 +289,28 @@ def appeal():
     content_id = payload.get("content_id")
     reasoning = payload.get("reasoning")
 
+    def reject(status, error, message):
+        """Refuse the appeal, leave a trace in the log, and say why."""
+        audit.log_rejection(creator_id="unknown", reason=error, content_id=content_id)
+        return jsonify({"error": error, "message": message}), status
+
     if not isinstance(content_id, str) or not content_id.strip():
-        return jsonify({
-            "error": "missing_content_id",
-            "message": "Send the content_id from your submission.",
-        }), 400
+        return reject(400, "missing_content_id", "Send the content_id from your submission.")
     if not isinstance(reasoning, str) or not reasoning.strip():
-        return jsonify({
-            "error": "missing_reasoning",
-            "message": "Tell us briefly why you think the decision is wrong.",
-        }), 400
+        return reject(400, "missing_reasoning",
+                      "Tell us briefly why you think the decision is wrong.")
 
     content_id = content_id.strip()
-    entries = audit.entries_for(content_id)
-    if not entries:
-        return jsonify({
-            "error": "unknown_content_id",
-            "message": "No submission found with that content_id.",
-        }), 404
+    # Only an original decision proves the submission exists. Rejected appeals
+    # are logged with the content_id that was sent, so without this filter a
+    # fake id would be "found" on its second try.
+    decisions = [e for e in audit.entries_for(content_id) if e.get("status") == "decided"]
+    if not decisions:
+        return reject(404, "unknown_content_id", "No submission found with that content_id.")
 
     # The writer is whoever made the original submission, not whatever the
     # appeal request claims.
-    creator_id = entries[0].get("creator_id", "unknown")
+    creator_id = decisions[0].get("creator_id", "unknown")
     audit.log_appeal(content_id=content_id, creator_id=creator_id,
                      reasoning=reasoning.strip())
 
