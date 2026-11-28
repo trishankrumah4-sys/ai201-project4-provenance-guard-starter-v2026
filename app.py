@@ -156,6 +156,43 @@ def health():
 
 # ── YOU BUILD THIS ────────────────────────────────────────────────────────────
 
+MAX_CREATOR_ID_CHARS = 100
+
+
+def validate_submission(payload):
+    """
+    Capstone: check a /submit payload before either signal scores it.
+
+    Returns (submission, None) when the input can be judged, where submission
+    is {"text": ..., "creator_id": ...} with the text already trimmed to
+    MAX_TEXT_CHARS. Otherwise returns (None, rejection): a 400 response with an
+    error code and a plain-English message, already written to the audit log.
+    """
+    creator_id = payload.get("creator_id")
+
+    def reject(error, message, logged_creator):
+        audit.log_rejection(creator_id=logged_creator, reason=error)
+        return None, (jsonify({"error": error, "message": message}), 400)
+
+    # An object or a number in creator_id is never logged as-is (unit 8, RQ06).
+    if (not isinstance(creator_id, str) or not creator_id.strip()
+            or len(creator_id) > MAX_CREATOR_ID_CHARS):
+        return reject("invalid_creator_id",
+                      "creator_id must be a short piece of text identifying you.",
+                      "unknown")
+
+    text = payload.get("text")
+    if not isinstance(text, str):
+        return reject("missing_text", "Send the writing to check in the 'text' field.", creator_id)
+    if not text.strip():
+        return reject("empty_text", "The 'text' field is empty.", creator_id)
+
+    # Long writing is trimmed, not turned away (criterion 5).
+    text = text[:MAX_TEXT_CHARS]
+
+    return {"text": text, "creator_id": creator_id}, None
+
+
 @app.post("/submit")
 @limiter.limit(f"{config.RATE_LIMIT_PER_MINUTE}/minute;{config.RATE_LIMIT_PER_DAY}/day")
 def submit():
@@ -211,21 +248,18 @@ def submit():
     if not isinstance(payload, dict):
         payload = {}
 
-    text = payload.get("text")
-    creator_id = payload.get("creator_id") or "unknown"
+    # Capstone: one validation layer, before either signal runs.
+    submission, rejection = validate_submission(payload)
+    if rejection:
+        return rejection
+
+    text = submission["text"]
+    creator_id = submission["creator_id"]
 
     def reject(status, error, message):
         """Refuse the input, leave a trace in the log, and say why."""
         audit.log_rejection(creator_id=creator_id, reason=error)
         return jsonify({"error": error, "message": message}), status
-
-    if not isinstance(text, str):
-        return reject(400, "missing_text", "Send the writing to check in the 'text' field.")
-    if not text.strip():
-        return reject(400, "empty_text", "The 'text' field is empty.")
-
-    # Long writing is trimmed, not turned away (criterion 5).
-    text = text[:MAX_TEXT_CHARS]
 
     try:
         model_score = detector.model_signal(text)
