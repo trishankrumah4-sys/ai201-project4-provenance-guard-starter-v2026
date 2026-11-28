@@ -197,6 +197,15 @@ def validate_submission(payload):
         return reject("no_scorable_text",
                       "We couldn't find any words to check in this text.", creator_id)
 
+    # Both signals only read English: stylometry.words() matches a–z, and gpt2
+    # is an English model. Right-to-left text (MF07) scored 0.9532 in unit 8.
+    # Fewer than half the letters in a–z/A–Z means we can't judge it fairly.
+    latin = sum(1 for ch in letters if ch.isascii())
+    if latin < len(letters) / 2:
+        return reject("unsupported_language",
+                      "We can only check English text right now, so we haven't scored "
+                      "this. This is not a judgment about your writing.", creator_id)
+
     return {"text": text, "creator_id": creator_id}, None
 
 
