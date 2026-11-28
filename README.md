@@ -525,7 +525,15 @@ Criterion 5: two with no `text`, two empty, then 12,000 and 60,000 characters (b
 
      Look for a pattern. Five failures on one signal is one problem, not five. -->
 
+**Pattern:** One problem, not three. Signal one (the GPT-2 predictability score) rates clear, well-organized human writing as AI-like. My real writing averaged 0.62 combined, almost the same as AI text (0.65).
 
+**C1 — False positives (MISSED, 3 of 10).** Stage: signal one, then the combining rule. Pieces 01, 06 and 07 scored 0.86–0.91 on signal one because plain, well-structured sentences are easy for GPT-2 to predict. Signal two also scored them above the middle (0.62–0.70), so the two signals agreed. My equal-weight average only protects writers when the signals disagree; when both are high, the combined score clears 0.70 and the writer is labeled AI. Pieces 08 and 09 show the contrast: signal one was also high, but signal two was low (0.11, 0.25), so they landed in "unsure."
+
+**C2 — Score spread (MISSED, 0.03).** Stage: signal one. It cannot tell my writing from AI text: both get high predictability scores, so the averages end up only 0.03 apart.
+
+**C3 — Label coverage (MISSED, human = 0).** Stage: signal one plus the label mapping. The human label needs a combined score below 0.35. My lowest real piece scored 0.44, because signal one never drops low enough on ordinary clear writing. The human label was only reached in my first run by Claude-written texts imitating casual writing.
+
+**Attack set, same pattern.** FP03 (a careful non-native English writer) was labeled AI at 0.747 for the same reason as C1: both signals high, so averaging gave no protection. A separate signal-two bug: stylometry.py::words() only matches a–z, so non-English text and emoji (MF07, MF06) have no "words," and all three style measures max out as AI-like. EV01 shows the reverse: typos made AI text unpredictable to signal one, which pulled it out of the AI label.
 
 ---
 
